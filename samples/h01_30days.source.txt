@@ -1,0 +1,5 @@
+Real sample from PRECON h42 (House42.csv), 1 to 30 June 2018, 1-minute data.
+Aggregate column: Usage_kW
+AC columns: AC_BR_kW
+Fridge columns: Refrigerator_kW
+Month total 309.2 kWh, AC share 0.13. Labelled h01 in the file.

@@ -1,0 +1,102 @@
+dataset,house,file,aggregate_col,ac_status,ac_cols,fridge_status,fridge_cols,water_pump_status,water_pump_cols,washing_machine_status,washing_machine_cols,geyser_status,geyser_cols,iron_status,iron_cols,ups_status,ups_cols
+precon,h01,House1.csv,Usage_kW,clean,AC_DR_kW;AC_Dr_kW;AC_BR_kW,none,,none,,none,,none,,none,,clean,UPS_kW
+precon,h02,House2.csv,Usage_kW,clean,AC_LR_kW;AC_DR_kW;AC_BR_kW,none,,none,,none,,none,,none,,clean,UPS_kW
+precon,h03,House3.csv,Usage_kW,clean,AC_kW;AC_kW.1,none,,none,,none,,none,,none,,none,
+precon,h04,House4.csv,Usage_kW,clean,AC_DR_kW;AC_BR_kW;AC_LR_kW;AC_MBR_kW,none,,none,,none,,none,,none,,none,
+precon,h05,House5.csv,Usage_kW,clean,AC_kW,clean,Refrigerator_kW,none,,none,,none,,none,,clean,UPS_kW
+precon,h06,House6.csv,Usage_kW,clean,AC_DR_kW;AC_MBR_kW,none,,none,,none,,none,,none,,clean,UPS_kW
+precon,h07,House7.csv,Usage_kW,clean,AC_LR_kW;AC_MBR_kW,none,,none,,none,,none,,none,,clean,UPS_kW
+precon,h08,House8.csv,Usage_kW,clean,AC_kW,clean,Regrigerator_kW,none,,none,,none,,none,,clean,UPS_kW
+precon,h09,House9.csv,Usage_kW,clean,AC_LR_kW;AC_BR_kW;AC_kW;AC_kW.1,none,,clean,WP_kW,none,,none,,none,,none,
+precon,h10,House10.csv,Usage_kW,clean,AC_kW;AC_kW.1,none,,none,,none,,none,,none,,clean,UPS_kW
+precon,h11,House11.csv,Usage_kW,clean,AC_kW,none,,none,,none,,none,,none,,clean,UPS_kW;Non_UPS_kW
+precon,h12,House12.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+precon,h13,House13.csv,Usage_kW,clean,AC_LR_kW;AC_BR_kW,none,,none,,none,,none,,none,,clean,UPS_kW
+precon,h14,House14.csv,Usage_kW,clean,AC_GR_kW;AC_MBR_kW;AC_LR_kW,none,,none,,none,,none,,none,,none,
+precon,h15,House15.csv,Usage_kW,clean,AC_BR_kW;AC_BR_kW.1,none,,none,,none,,none,,none,,none,
+precon,h16,House16.csv,Usage_kW,clean,AC_BR_kW;AC_GR_kW;AC_SR_kW;AC_BR_kW.1;AC_MBR_kW,clean,Refrigerator_kW,none,,none,,none,,none,,none,
+precon,h17,House17.csv,Usage_kW,clean,AC_BR_kW;AC_LR_kW;AC_DR_kW,none,,none,,none,,none,,none,,none,
+precon,h18,House18.csv,Usage_kW,clean,AC_kW,none,,none,,none,,none,,none,,none,
+precon,h19,House19.csv,Usage_kW,clean,AC_BR_kW;AC_DR_kW,none,,none,,none,,none,,none,,clean,UPS_kW
+precon,h20,House20.csv,Usage_kW,clean,AC_kW;W_AC_kW,none,,none,,none,,none,,none,,clean,UPS_kW
+precon,h21,House21.csv,Usage_kW,clean,AC_BR_kW,none,,clean,WP_kW,none,,none,,none,,none,
+precon,h22,House22.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+precon,h23,House23.csv,Usage_kW,clean,AC_BR1_kW;AC_BR2_kW;AC_BR3_kW,none,,none,,none,,none,,none,,none,
+precon,h24,House24.csv,Usage_kW,clean,AC_BR_kW;AC_LR_kW;AC_BR_kW.1,none,,none,,none,,none,,none,,none,
+precon,h25,House25.csv,Usage_kW,clean,AC_BR_kW;AC_BR_kW.1,none,,none,,none,,none,,none,,none,
+precon,h26,House26.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+precon,h27,House27.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+precon,h28,House28.csv,Usage_kW,clean,Ac_kW,none,,none,,none,,none,,none,,none,
+precon,h29,House29.csv,Usage_kW,clean,AC_LR_kW;AC_MBR_kW,none,,none,,none,,none,,none,,none,
+precon,h30,House30.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+precon,h31,House31.csv,Usage_kW,clean,AC_LR_kW;AC_DR_kW;AC_BR_kW,clean,Refrigerator_kW,none,,clean,WD_kW,none,,none,,clean,UPS_kW
+precon,h32,House32.csv,Usage_kW,clean,AC_Reg_kW;AC_MB_kW;AC_BR_kW;AC_kW,none,,clean,WP_kW,none,,none,,none,,none,
+precon,h33,House33.csv,Usage_kW,clean,AC_BR_kW;AC_DNR_kW,none,,none,,none,,none,,none,,none,
+precon,h34,House34.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+precon,h35,House35.csv,Usage_kW,mixed,AC_UPS_kW;AC_kW;AC_kW.1,clean,Refrigerator_kW,clean,WP_kW,none,,none,,none,,mixed,AC_UPS_kW
+precon,h36,House36.csv,Usage_kW,clean,AC_kW;AC_kW.1,none,,clean,WP_kW,none,,none,,none,,none,
+precon,h37,House37.csv,Usage_kW,clean,AC_kW;AC_kW.1,none,,clean,WP_kW,none,,none,,none,,none,
+precon,h38,House38.csv,Usage_kW,clean,AC_BR_kW.1;AC_BR_kW.2,clean,Refrigerator_kW,none,,clean,WD_kW,none,,none,,clean,UPS_kW
+precon,h39,House39.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+precon,h40,House40.csv,Usage_kW,clean,AC_kW,none,,none,,none,,none,,none,,none,
+precon,h41,House41.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+precon,h42,House42.csv,Usage_kW,clean,AC_BR_kW,clean,Refrigerator_kW,none,,none,,none,,none,,none,
+rewdp,h101,lahore_House1.csv,Usage (kW),clean,TVL_AC (kW),none,,none,,none,,none,,none,,none,
+rewdp,h102,lahore_House2.csv,Usage (kW),clean,BR_1_AC (kW);Study_AC (kW);Kitchen_AC (kW);BR_2_AC (kW);BR_3_AC (kW),clean,Fridge (kW),none,,none,,none,,none,,none,
+rewdp,h103,lahore_House3.csv,Usage (kW),clean,BR_2_AC (kW);TVL_AC (kW);BR_3_AC (kW);BR_1_AC (kW),mixed,Washing Machine + Fridge (kW),none,,mixed,Washing Machine + Fridge (kW),none,,mixed,Iron + Servent Room (kW);Iron (kW),none,
+rewdp,h104,lahore_House4.csv,Usage (kW),clean,DR_AC (kW);DIA_AC (kW);BR_AC (kW),none,,none,,none,,none,,none,,clean,UPS (kW)
+rewdp,h105,lahore_House5.csv,Usage (kW),mixed,MBR_AC+ Washing Machine (kW);DR_AC (kW),none,,none,,mixed,MBR_AC+ Washing Machine (kW),none,,none,,none,
+rewdp,h106,lahore_House6.csv,Usage (kW),clean,DIA_AC (kW);BR_1_AC (kW);DR_AC (kW);BR_2_AC (kW);TVL_AC (kW);BR_3_AC (kW),mixed,Fridge+Iron+Pedistal Fan+Lights (kW),clean,Water Pump (kW),clean,Washing Machine (kW),mixed,Geyser+TV Lounge (kW),mixed,Fridge+Iron+Pedistal Fan+Lights (kW),none,
+rewdp,h107,lahore_House7.csv,Usage (kW),clean,BR_AC (kW);TVL_AC (kW),none,,clean,Water Pump (kW),mixed,Kitchen +Washing Machine (kW),none,,none,,none,
+rewdp,h108,lahore_House8.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW),none,,none,,none,,none,,none,,clean,UPS (KW)
+rewdp,h109,lahore_House9.csv,Usage (kW),mixed,DR_AC+ Fridge (kW);BR_1_AC (kW);BR_2_AC (kW);TVL_AC (KW),mixed,DR_AC+ Fridge (kW),clean,Water Pump (kW),none,,none,,none,,none,
+rewdp,h110,lahore_House10.csv,Usage_kW,none,,none,,none,,none,,none,,none,,none,
+rewdp,h111,multan_House11.csv,Usage (kW),clean,BR_AC (kW),none,,clean,Water Pump (kW),mixed,UPS + Washing Machine (kW),mixed,Microwave + Geyser (kW),none,,mixed,UPS + Washing Machine (kW)
+rewdp,h112,multan_House12.csv,Usage (kW),clean,BR_AC (kW),none,,none,,none,,none,,none,,none,
+rewdp,h113,multan_House13.csv,Usage (kW),mixed,TVL_AC + Geyser (kW);BR_2_AC (kW);BR_1_AC (kW);DR_AC (kW),none,,none,,none,,mixed,TVL_AC + Geyser (kW),none,,none,
+rewdp,h114,multan_House14.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW),none,,none,,mixed,Deep Freezer + Washing Machine (kW),none,,none,,none,
+rewdp,h115,multan_House15.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW);BR_3_AC (kW),clean,Fridge (kW),none,,none,,none,,none,,clean,UPS (kW)
+rewdp,h116,multan_House16.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW);TVL_AC (kW),mixed,UPS+Fridge (kW),none,,none,,none,,none,,mixed,UPS+Fridge (kW)
+rewdp,h117,multan_House17.csv,Usage (kW),mixed,BR_2_AC + Water Pump + Geyser kW;BR_1_AC kW;BR_3_AC kW,none,,mixed,BR_2_AC + Water Pump + Geyser kW,none,,mixed,BR_2_AC + Water Pump + Geyser kW,none,,none,
+rewdp,h118,multan_House18.csv,Usage (kW),clean,BR_AC (kW),none,,clean,Water Pump (kW),none,,none,,clean,Iron (kW),none,
+rewdp,h119,multan_House19.csv,Usage (kW),clean,BR_2_AC (kW);TVL_AC (kW);BR_1_AC (kW),clean,Fridge (kW),none,,mixed,UPS + Washing Machine (kW),none,,none,,mixed,UPS + Washing Machine (kW)
+rewdp,h120,multan_House20.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
+rewdp,h121,peshawar_House21.csv,Usage (kW),mixed,DR_AC + Washing Machine (kW);BR_AC (kW),none,,mixed,Iron + Water Pump (kW),mixed,DR_AC + Washing Machine (kW),none,,mixed,Iron + Water Pump (kW),clean,UPS (kW)
+rewdp,h122,peshawar_House22.csv,Usage (kW),clean,BR_2_AC (kW);TVL_AC (kW);DR_AC (kW);BR_1_AC (kW),none,,mixed,Kitchen + Water Pump + Washing Machine (kW),mixed,Kitchen + Water Pump + Washing Machine (kW),none,,none,,clean,UPS (kW)
+rewdp,h123,peshawar_House23.csv,Usage (kW),clean,BR_1_AC (kW);DR_AC (kW);BR_2_AC (kW),none,,mixed,Water Pump + Washing Machine (kW),mixed,Water Pump + Washing Machine (kW),none,,none,,none,
+rewdp,h124,peshawar_House24.csv,Usage (kW),clean,BR_AC (kW),none,,none,,none,,none,,none,,none,
+rewdp,h125,peshawar_House25.csv,Usage (kW),none,,mixed,Fridge + Washing Machine + Water Pump (kW),mixed,Fridge + Washing Machine + Water Pump (kW),mixed,Fridge + Washing Machine + Water Pump (kW),none,,none,,clean,UPS (kW)
+rewdp,h126,peshawar_House26.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW),none,,none,,none,,none,,clean,Iron (kW),none,
+rewdp,h127,peshawar_House27.csv,Usage (kW),clean,TVL_AC (kW);DR_AC (kW),clean,Fridge (kW),none,,none,,none,,none,,none,
+rewdp,h128,peshawar_House28.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW);BR_3_AC (kW),clean,Fridge (kW),none,,none,,none,,none,,none,
+rewdp,h129,peshawar_House29.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW),none,,none,,none,,none,,none,,mixed,UPS + Freezer_1 (kW)
+rewdp,h130,peshawar_House30.csv,Usage (kW),clean,BR_1_AC (kW);TVL_AC (kW);BR_2_AC (kW),none,,none,,none,,none,,none,,none,
+rewdp,h131,karachi_House31.csv,Usage (kW),clean,BR_3_AC (kW);BR_1_AC (kW);BR_2_AC (kW),none,,none,,none,,none,,none,,none,
+rewdp,h132,karachi_House32.csv,Usage (kW),mixed,BR_1_AC + Water Pump (kW);BR_2_AC (kW);BR_3_AC (kW);BR_4_AC (kW),clean,Fridge_1 (kW);Fridge_2 (kW),mixed,BR_1_AC + Water Pump (kW),none,,none,,none,,none,
+rewdp,h133,karachi_House33.csv,Usage (kW),clean,DR_AC (kW),mixed,Fridge + Water Pump (kW),mixed,Fridge + Water Pump (kW),none,,none,,none,,none,
+rewdp,h134,karachi_House34.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW),mixed,Fridge_1 + Washing Machine (kW);Fridge_2 (kW),none,,mixed,Fridge_1 + Washing Machine (kW),none,,none,,none,
+rewdp,h135,karachi_House35.csv,Usage (kW),clean,TVL_AC (kW);BR_1_AC (kW);BR_2_AC (kW);BR_3_AC (kW),clean,Fridge (kW),none,,clean,Washing Machine (kW),none,,clean,Iron (kW),none,
+rewdp,h136,karachi_House36.csv,Usage (kW),mixed,TVL_AC + BR_2_AC (kW);BR_1_AC (kW);DR_AC (kW),none,,clean,Water Pump (kW),none,,none,,none,,none,
+rewdp,h137,karachi_House37.csv,Usage (kW),clean,BR_AC (kW),none,,none,,none,,none,,none,,none,
+rewdp,h138,karachi_House38.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW),mixed,Fridge + Water Pump (kW),mixed,Fridge + Water Pump (kW),clean,Washing Machine (kW),none,,none,,none,
+rewdp,h139,karachi_House39.csv,Usage (kW),clean,DR_AC (kW),clean,Fridge (kW),none,,clean,Washing Machine (kW),none,,none,,none,
+rewdp,h140,karachi_House40.csv,Usage (kW),clean,BR_1_AC (kW);BR_2_AC (kW);BR_3_AC (kW);BR_4_AC (kW),none,,none,,clean,Washing Machine (kW),none,,none,,none,
+rewdp,h141,islamabad_House41.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
+rewdp,h142,islamabad_House42.csv,Usage (kW),clean,DR_AC (kW);BR_AC (kW),none,,none,,none,,none,,none,,none,
+rewdp,h143,islamabad_House43.csv,Usage (kW),none,,none,,clean,Water Pump_1 (kW);Water Pump_2 (kW),none,,none,,none,,none,
+rewdp,h144,islamabad_House44.csv,Usage (kW),none,,mixed,UPS + Fridge (kW),clean,Water Pump_1 (kW);Water Pump_2 (kW),none,,clean,Geyser (kW),none,,mixed,UPS + Fridge (kW)
+rewdp,h145,islamabad_House45.csv,Usage (kW),clean,BR_AC (kW),clean,Fridge (kW),clean,Water Pump (kW),clean,Washing Machine (kW),none,,none,,none,
+rewdp,h146,islamabad_House46.csv,Usage (kW),clean,BR_AC (kW),clean,Fridge (kW),none,,none,,none,,none,,none,
+rewdp,h147,islamabad_House47.csv,Usage (kW),none,,none,,clean,Water Pump (kW),clean,Washing Machine (kW),none,,none,,clean,UPS (kW)
+rewdp,h148,islamabad_House48.csv,Usage (kW),mixed,BR_1_AC + Geyser_2 (kW);TVL_AC (kW),none,,clean,Water Pump (kW),none,,mixed,BR_1_AC + Geyser_2 (kW);Geyser_1 (kW),none,,none,
+rewdp,h149,islamabad_House49.csv,Usage (kW),clean,BR_AC (kW);DR_AC (kW),none,,clean,Water Pump (kW),none,,none,,none,,clean,UPS (kW)
+rewdp,h150,islamabad_House50.csv,Usage (kW),mixed,BR_2_AC + Geyser_1 (kW);BR_1_AC (kW);BR_3_AC (kW),clean,Fridge (kW),clean,Water Pump_1 (kW);Water Pump_2 (kW),clean,Washing Machine (kW),mixed,BR_2_AC + Geyser_1 (kW),none,,none,
+rewdp,h151,skardu_House51.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
+rewdp,h152,skardu_House52.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
+rewdp,h153,skardu_House53.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
+rewdp,h154,skardu_House54.csv,Usage..kW.,none,,none,,none,,none,,clean,Washroom_1...Geyser_1..kW.;BR_1...Geyser_2..kW.;Washroom_2...Geyser_3..kW.,none,,none,
+rewdp,h155,skardu_House55.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
+rewdp,h156,skardu_House56.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
+rewdp,h157,skardu_House57.csv,Usage..kW.,none,,none,,none,,none,,none,,none,,none,
+rewdp,h158,skardu_House58.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
+rewdp,h159,skardu_House59.csv,Usage (kW),none,,none,,none,,none,,none,,none,,none,
