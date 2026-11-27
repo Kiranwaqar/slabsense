@@ -1,0 +1,43 @@
+# Base services for local development: MQTT broker, database, dashboard.
+# Member 4 owns this file and later adds: TLS and passwords, a cloud writer,
+# the edge/replayer containers, and profiles (edge, cloud_only, multi_house).
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./deploy/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto-data:/mosquitto/data
+
+  influxdb:
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: slabsense-dev-password
+      DOCKER_INFLUXDB_INIT_ORG: slabsense
+      DOCKER_INFLUXDB_INIT_BUCKET: slabsense
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: slabsense-dev-token
+    volumes:
+      - influx-data:/var/lib/influxdb2
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: slabsense-dev
+    depends_on:
+      - influxdb
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  mosquitto-data:
+  influx-data:
+  grafana-data:

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "alert: warning about crossing the 200-unit line",
+  "type": "object",
+  "required": ["ts", "house", "level", "cross_date", "top_appliance", "top_share", "message"],
+  "additionalProperties": false,
+  "properties": {
+    "ts": {"type": "string", "format": "date-time"},
+    "house": {"type": "string", "pattern": "^h[0-9]{2,3}$"},
+    "level": {"enum": ["warn", "critical"]},
+    "cross_date": {"type": ["string", "null"], "format": "date"},
+    "top_appliance": {"type": "string"},
+    "top_share": {"type": "number", "minimum": 0, "maximum": 1},
+    "message": {"type": "string", "minLength": 1}
+  }
+}

@@ -1,0 +1,10 @@
+# Starting set. Each member adds what their part needs, then pins versions
+# (for example `pip freeze > requirements.lock`) before the final submission.
+pytest
+jsonschema
+pyyaml
+paho-mqtt
+numpy
+pandas
+pyarrow
+openpyxl

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "aggregate: total power of one house at one minute",
+  "type": "object",
+  "required": ["ts", "house", "p_w"],
+  "additionalProperties": false,
+  "properties": {
+    "ts": {"type": "string", "format": "date-time"},
+    "house": {"type": "string", "pattern": "^h[0-9]{2,3}$"},
+    "p_w": {"type": "number", "minimum": 0}
+  }
+}

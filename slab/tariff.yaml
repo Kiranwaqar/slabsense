@@ -1,0 +1,57 @@
+# Tariff settings for the slab engine. Owner: Member 3.
+#
+# Every number here must come from the official NEPRA / Power Division
+# notification, with its source and date. News reports differ, so the values
+# below are STARTING POINTS FROM NEWS REPORTS (late 2026), not verified.
+# Where a value is not yet known it is null. Replace nulls, set verified: true,
+# and fill in source and as_of for each line.
+
+as_of: null            # date of the notification you copied the numbers from
+
+# How the 200-unit rule works:
+#   six_month_memory: crossing 200 units once keeps the household non-protected
+#                     for the following months (the rule as reported in 2026)
+#   single_month:     only the month that crosses 200 pays the higher rate
+#                     (a change the government was reported to be considering)
+rule_mode: six_month_memory
+protected_limit_units: 200
+
+protected:
+  - up_to_units: 100
+    rate_pkr_per_unit: 10.0      # reported "around Rs10"
+    verified: false
+    source: "news report, Aug 2026 (check against NEPRA notification)"
+  - up_to_units: 200
+    rate_pkr_per_unit: 13.0      # reported "around Rs13 to 13.5"
+    verified: false
+    source: "news report, Aug 2026 (check against NEPRA notification)"
+
+non_protected:
+  # Fill from the notification. Reports gave conflicting figures, so no guess here.
+  - up_to_units: 100
+    rate_pkr_per_unit: null
+    verified: false
+    source: null
+  - up_to_units: 200
+    rate_pkr_per_unit: null
+    verified: false
+    source: null
+  - up_to_units: 300
+    rate_pkr_per_unit: null
+    verified: false
+    source: null
+  - up_to_units: null            # above the last limit
+    rate_pkr_per_unit: null
+    verified: false
+    source: null
+
+fixed_charges_pkr:
+  protected_up_to_100: 200       # reported, NEPRA Feb 2026
+  protected_up_to_200: 300       # reported, NEPRA Feb 2026
+  non_protected_up_to_100: 275
+  non_protected_up_to_200: 300
+  non_protected_up_to_300: 350
+  verified: false
+  source: "news report, Feb 2026 (check against NEPRA notification)"
+
+taxes_included: false            # the bill estimate excludes taxes; say so in the report

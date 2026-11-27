@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets and local settings
+.env
+
+# Raw datasets and large model files stay out of git
+data/raw/
+data/processed/
+*.h5
+*.hdf5
+*.parquet
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Report build files
+report/*.aux
+report/*.log
+report/*.out
