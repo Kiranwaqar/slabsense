@@ -16,6 +16,7 @@ If every part follows this file, the parts fit together without anyone waiting f
 | `slabsense/{house}/aggregate` | Replayer (Member 2) | Edge service (Member 2) | 1 per simulated minute |
 | `slabsense/{house}/appliances` | Edge service (Member 2) | Slab engine (Member 3) | 1 per simulated minute |
 | `slabsense/{house}/summary` | Edge service (Member 2) | Cloud writer (Member 4) | every `window_min` simulated minutes |
+| `slabsense/{house}/projection` | Slab engine (Member 3) | Cloud writer (Member 4) | every `window_min` simulated minutes |
 | `slabsense/{house}/alert` | Slab engine (Member 3) | Cloud writer (Member 4) | only when the warning level changes |
 | `slabsense/{house}/command` (optional, "actuation") | Slab engine (Member 3) | Virtual smart plug (Member 2) | only when the warning level changes |
 
@@ -39,6 +40,12 @@ Exact rules are in `schemas/`; `schemas/examples/` has one valid example of each
 
 ```json
 {"ts": "2026-06-01T14:15:00Z", "house": "h01", "window_min": 15, "kwh": {"ac": 0.31, "fridge": 0.02, "other": 0.06}}
+```
+
+`projection` (month-to-date and projected month-end units; `margin_kwh` = 200 minus projected, so negative means over the line):
+
+```json
+{"ts": "2026-06-14T09:00:00Z", "house": "h01", "mtd_kwh": 96.4, "projected_kwh": 207.1, "margin_kwh": -7.1, "cross_date": "2026-06-24", "top_appliance": "ac", "top_share": 0.58, "est_bill_pkr": 6120.0}
 ```
 
 `alert`:
@@ -81,9 +88,9 @@ class SlabEngine:
 | `alert` | house, level | top_appliance, top_share, message |
 | `edge_metrics` | house, mode (`edge` or `cloud_only`) | bytes_sent, latency_ms |
 
-## What each member ships on Day 1 (mocks)
+## What each member has or ships first
 
-- **Member 1:** a fake model that splits the total by fixed shares, and `samples/h01_30days.csv` (30 days of one house, one row per minute, with the true value for each appliance).
-- **Member 2:** a replayer and a simple edge service that already publish all four topics using the fake model.
-- **Member 3:** a filled `slab/tariff.yaml` and an engine that already returns a projection from the sample file.
-- **Member 4:** the base services running from `docker compose up`, and an empty Grafana dashboard connected to InfluxDB.
+- **Member 1 (done):** the real model `models/cnn.pt` with `nilm/stream.py` (call `update(p_w)` once per minute), `samples/h01_30days.csv` (30 days of one house with the true value of each appliance), `samples/h01_30days_estimated.csv` (the same with the model's estimates), and the 101 cleaned houses in `data/processed/`.
+- **Member 2:** a replayer and an edge service that publish `aggregate`, `appliances` and `summary` using the real model.
+- **Member 3:** a filled `slab/tariff.yaml` and an engine that returns a projection from the sample file and publishes `projection` and `alert`.
+- **Member 4:** the base services running from `docker compose up`, a writer that saves `appliances`, `summary`, `projection` and `alert` into InfluxDB, and an empty Grafana dashboard connected to it.

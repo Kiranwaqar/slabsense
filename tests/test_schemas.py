@@ -9,7 +9,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
-NAMES = ["aggregate", "appliances", "summary", "alert", "command"]
+NAMES = ["aggregate", "appliances", "summary", "alert", "command", "projection"]
 
 
 def load(path):

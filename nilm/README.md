@@ -2,29 +2,36 @@
 
 Code that trains and evaluates the disaggregation model (splitting total power into appliances), and the `Disaggregator` class described in `docs/contracts.md`.
 
-- `api.py`: the `Disaggregator` interface and the fake `MockDisaggregator` (fixed shares), so the other members can work before the real model is final.
-- `cnn.py`: the trained model (`CNNDisaggregator`). It has the same interface as the fake one.
+- `api.py`: the `Disaggregator` interface and `MockDisaggregator` (fixed shares). The mock is only for tests and for running without PyTorch. It is not the project's model.
+- `cnn.py`: the trained model (`CNNDisaggregator`). It has the same interface as the mock.
 - `stream.py`: `StreamingDisaggregator`, the wrapper the edge service (Member 2) uses to feed one minute at a time.
 - `metrics.py`, `baselines.py`, `windows.py`: evaluation, the comparison methods, and the training windows.
 
-## For Member 2: how to call the model, one minute at a time
+## For Member 2: how to call the real model, one minute at a time
 
 ```python
-from nilm.api import MockDisaggregator
+from nilm.cnn import CNNDisaggregator
 from nilm.stream import StreamingDisaggregator
 
-model = MockDisaggregator()                      # today
-# from nilm.cnn import CNNDisaggregator
-# model = CNNDisaggregator.load("models/cnn.pt") # when the real model is ready (needs torch)
-
+model = CNNDisaggregator.load("models/cnn.pt")   # needs torch (CPU is enough)
 stream = StreamingDisaggregator(model)           # one per house
 watts = stream.update(p_w)                       # call once per simulated minute, in time order
-# watts = {"ac": ..., "fridge": ..., "water_pump": ..., "other": ...}  (the fake model has ac, fridge, other)
+# watts = {"ac": ..., "fridge": ..., "water_pump": ..., "other": ...}
 ```
 
-- The real model needs the last 240 minutes (`model.window`). The wrapper keeps that history for you.
+- The model needs the last 240 minutes (`model.window`). The wrapper keeps that history for you.
 - A missing minute: call `stream.update(None)`. After a long gap: `stream.reset()`.
 - The first 239 minutes of a run are less accurate (`stream.is_warm` is False until the history is full).
-- Do not change the rest of your code when the real model arrives: only the line that creates `model` changes.
+- Without PyTorch you can use `MockDisaggregator()` from `nilm.api` in the same place. Only the line that creates `model` changes.
 
-Results go to `results/nilm_metrics.csv`. Trained model files go to `models/`.
+## For Member 3 and Member 4 (no PyTorch needed)
+
+`samples/h01_30days_estimated.csv` is the sample house with the real model's estimates already added (`ac_est_w`, `fridge_est_w`, `water_pump_est_w`, `other_est_w`). Make another one with:
+
+```
+python models/export_estimates.py --input <csv> --model models/cnn.pt --out <csv>
+```
+
+## What the model can and cannot do (from the held-out test houses)
+
+See `results/` and `models/README.md`. In short: it is clearly better than the simple methods for the fridge, about equal for the AC, and mixed for the water pump. Estimates of AC energy per month are often off by more than 10%, mostly because the AC channels in some houses are incomplete or wrong.

@@ -1,20 +1,49 @@
-# data/
+# data/  (Member 1)
 
-Raw data is not committed to git. It lives in the shared Drive folder slabsense-data (rewdp/, precon/).
+Raw datasets are not committed to git (they are large). `data/raw/` and `data/processed/` are ignored by git.
 
-## Datasets
-- PRECON (LUMS, 42 Lahore homes, 1-minute): https://web.lums.edu.pk/~eig/precon.html (download needs a form)
-- REWDP (LUMS, 59 homes in 6 cities, 1-minute): https://lei.lums.edu.pk/datasets/residential-energy-and-weather-data-pakistan.html
-- REWDP lists Peshawar houses 21-30 twice; the copies without a city prefix are ignored.
+## 1. Where the data comes from
 
-## Target appliances: ac, fridge, water_pump, other
-Rule: an appliance needs its own channel in at least 8 houses in total and at least 3 in each dataset.
-Clean houses: ac 67 (33 PRECON, 34 REWDP), fridge 18 (7, 11), water_pump 19 (6, 13).
-Washing machine (10 clean houses, only 2 in PRECON), geyser and iron are too rare, so they stay in "other".
-A house whose appliance only appears inside a combined channel (for example "Fridge + Water Pump") is not used for that appliance.
-Per-house details: data/appliance_map.csv. House ids: PRECON h01-h42, REWDP h101-h159.
+| Dataset | Houses | Download page |
+| --- | --- | --- |
+| PRECON (Lahore), LUMS Energy Informatics Group | 42 (`h01` to `h42`) | https://web.lums.edu.pk/~eig/precon.html |
+| REWDP, Residential Energy and Weather Data Pakistan, LUMS | 59 used (`h101` to `h159`) | https://lei.lums.edu.pk/datasets/residential-energy-and-weather-data-pakistan.html |
 
-## Pipeline
-python data/build_appliance_map.py -> data/appliance_map.csv
-python data/preprocess.py -> one clean file per house in Drive (slabsense-outputs/processed)
-python data/make_splits.py -> data/splits.json (train / validation / test by whole house)
+UK-DALE was not used.
+
+## 2. The processed data (101 houses)
+
+`data/preprocess.py` turns each house into one file with one row per minute (about one year per house). It is stored in the Drive folder `slabsense-outputs/processed`. Download it into `data/processed/` inside your clone. To read a house:
+
+```python
+from data.preprocess import load_house
+df = load_house("data/processed", "h115")
+```
+
+Columns (all in watts, `ts` is the index):
+
+| Column | Meaning |
+| --- | --- |
+| `aggregate_w` | whole-house power |
+| `ac_w` | all metered AC channels added together |
+| `fridge_w` | fridge channel |
+| `water_pump_w` | water pump channel |
+| `other_w` | everything else: aggregate minus the metered appliances, never below zero |
+
+An appliance a house does not meter is NaN, not zero.
+
+## 3. Target appliances
+
+`ac`, `fridge`, `water_pump`, and `other` (the leftover). Other appliances were dropped because too few houses meter them on their own. `data/build_appliance_map.py` writes `data/appliance_map.csv` (which house has which channels). The on-threshold used for on/off scoring is: ac 150 W, fridge 50 W, water pump 100 W, other 100 W.
+
+## 4. Train, validation and test split
+
+`data/make_splits.py` writes `data/splits.json`: split by house (not by time), about 70/10/20 inside groups of houses that have the same appliances, seed 42. Result: 53 train, 7 validation, 16 test houses (76 labelled; 25 houses are not used for scoring). The test houses are used once, at the end, by `models/evaluate_test.py`.
+
+## 5. Known problems in the labels
+
+- In some houses the AC channel does not cover every AC (for example an AC with no meter of its own), so big loads appear in the total while the AC channel reads zero. 18 training houses and 5 test houses are affected.
+- In 5 of the 76 labelled houses the AC channel is larger than the whole-house meter (h103, h115, h123, h134, h138), which cannot be right.
+- Some fridge or pump channels are dead or inconsistent. `data/label_checks.py` writes `results/label_consistency.csv` and the training code skips such channels.
+
+Use `results/` to see how this affects the scores.

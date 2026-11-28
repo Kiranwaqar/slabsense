@@ -8,3 +8,7 @@ numpy
 pandas
 pyarrow
 openpyxl
+# torch is needed to run the real NILM model (nilm/cnn.pt). CPU is enough.
+# If the plain install is slow or fails, use:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch

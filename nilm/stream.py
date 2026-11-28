@@ -4,7 +4,7 @@ The edge service receives one aggregate message per minute. A model needs the la
 and returns the appliance power for the NEWEST minute only:
 
     from nilm.stream import StreamingDisaggregator
-    stream = StreamingDisaggregator(model)        # model: MockDisaggregator or the trained CNN (CNNDisaggregator.load(path))
+    stream = StreamingDisaggregator(model)        # model: the trained CNN, CNNDisaggregator.load("models/cnn.pt"), or MockDisaggregator for tests
     for each aggregate message:
         watts = stream.update(message["p_w"])    # {"ac": 1480.0, "fridge": 95.0, ..., "other": 210.0}
 

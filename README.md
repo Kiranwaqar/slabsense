@@ -37,6 +37,12 @@ Everyone writes the report sections for their own part in `report/`.
 
 These passwords are for local development only. Member 4 replaces them with a `.env` file and TLS.
 
+## Get the data and the model
+
+- The real model is `models/cnn.pt`. Use it through `nilm/stream.py` (see `nilm/README.md`). It needs `torch`.
+- `samples/h01_30days.csv` and `samples/h01_30days_estimated.csv` are small real samples, already in the repo.
+- All 101 cleaned houses are in the Drive folder `slabsense-outputs/processed`. Download them into `data/processed/` (git ignores that folder). See `data/README.md`.
+
 ## Check that messages follow the contract
 
 ```
@@ -46,7 +52,7 @@ pytest
 
 ## Rules of the repo
 
-- Read `docs/contracts.md` first. Topic names and message fields are fixed. To change one, open a pull request that all four members approve, and update `schemas/` in the same pull request.
+- Read `docs/contracts.md` first. Topic names and message fields are fixed. Do not change them on your own: ask in the group chat first. If all four agree, change `docs/contracts.md` and `schemas/` in the same pull request.
 - Work on your own branch (for example `member2/replayer`). Merge into `main` only when `pytest` passes.
 - Commit your own work under your own name from Day 1.
 - Do not commit raw datasets (they are large). Describe how to download them in `data/README.md`.

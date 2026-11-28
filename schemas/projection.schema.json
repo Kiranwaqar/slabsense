@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "projection: month-to-date and projected month-end units",
+  "type": "object",
+  "required": ["ts", "house", "mtd_kwh", "projected_kwh", "margin_kwh", "cross_date", "est_bill_pkr", "top_appliance", "top_share"],
+  "additionalProperties": false,
+  "properties": {
+    "ts": {"type": "string", "format": "date-time"},
+    "house": {"type": "string", "pattern": "^h[0-9]{2,3}$"},
+    "mtd_kwh": {"type": "number", "minimum": 0},
+    "projected_kwh": {"type": "number", "minimum": 0},
+    "margin_kwh": {"type": "number"},
+    "cross_date": {"type": ["string", "null"], "format": "date"},
+    "est_bill_pkr": {"type": "number", "minimum": 0},
+    "top_appliance": {"type": "string"},
+    "top_share": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}
