@@ -35,3 +35,15 @@ def test_bad_shares_are_rejected():
         MockDisaggregator({"ac": 0.5, "other": 0.4})  # adds up to 0.9
     with pytest.raises(ValueError):
         MockDisaggregator({"ac": 1.0})  # no "other"
+
+
+def test_export_estimates_adds_columns_for_every_appliance():
+    import pandas as pd
+
+    from models.export_estimates import add_estimates
+
+    df = pd.DataFrame({"ts": ["a", "b", "c"], "aggregate_w": [100.0, 200.0, 300.0]})
+    out = add_estimates(df, MockDisaggregator())
+    assert list(out.columns) == ["ts", "aggregate_w", "ac_est_w", "fridge_est_w", "other_est_w"]
+    assert out["ac_est_w"].tolist() == [55.0, 110.0, 165.0]
+    assert "ac_est_w" not in df.columns  # the input frame is not changed
