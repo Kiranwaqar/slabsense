@@ -21,4 +21,5 @@ Every number and figure in the report comes from a file here, never typed by han
 | File | Written by | Proposal metric |
 | --- | --- | --- |
 | `slab_backtest.csv` | Member 3 | Warning lead time, false alarms |
-| `edge_vs_cloud.csv` | Member 2 | Data and latency saved by the edge design |
+| `edge_vs_cloud.csv` | Member 2 (`python -m edge.compare`) | Data and latency saved by the edge design, one row per run (see `edge/README.md`) |
+| `plug_log.csv` | Member 2 (`python -m edge.plug`) | Actuation: every limit/restore command the virtual smart plug received (written during a demo, not committed) |

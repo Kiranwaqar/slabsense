@@ -25,3 +25,6 @@ Thumbs.db
 report/*.aux
 report/*.log
 report/*.out
+
+# Written by demos (Member 2)
+results/plug_log.csv
