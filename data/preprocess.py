@@ -102,15 +102,21 @@ def save_house(df, folder, house):
         return "csv.gz"
 
 
-def load_house(folder, house):
-    """Load a processed house (parquet or csv.gz) as a DataFrame indexed by ts."""
+def load_house(folder, house, available=None):
+    """Load a processed house (parquet or csv.gz) as a DataFrame indexed by ts.
+    available: optional list of appliances to keep (from data/splits.json); the others are set to NaN."""
     folder = Path(folder)
     parquet = folder / f"{house}.parquet"
     if parquet.exists():
         frame = pd.read_parquet(parquet)
     else:
         frame = pd.read_csv(folder / f"{house}.csv.gz", parse_dates=["ts"])
-    return frame.set_index("ts")
+    frame = frame.set_index("ts")
+    if available is not None:
+        for app in APPLIANCES:
+            if app not in available:
+                frame[f"{app}_w"] = np.nan
+    return frame
 
 
 def summarize_house(house, dataset, df):

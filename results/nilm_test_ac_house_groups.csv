@@ -1,0 +1,15 @@
+house,ac_label,ac_contamination,ac_exceeds_aggregate
+h135,clean,0.022,0.0
+h145,clean,0.006,0.0094212651413189
+h17,clean,0.005,0.0
+h25,clean,0.011,0.0
+h37,clean,0.04,0.0
+h38,clean,0.101,0.0
+h04,contaminated,0.521,0.0
+h06,contaminated,0.233,0.0
+h104,contaminated,0.173,0.0
+h142,contaminated,0.18,0.0
+h149,contaminated,0.162,0.0951972792877485
+h103,impossible,0.012,0.4642793767966781
+h123,impossible,0.036,0.8692890653193793
+h134,impossible,0.048,0.3274306635717533

@@ -78,3 +78,36 @@ def test_save_and_load_roundtrip(tmp_path):
     save_house(df, tmp_path, "h01")
     back = load_house(tmp_path, "h01")
     assert len(back) == n and abs(back["ac_w"].iloc[0] - 200) < 1e-3
+
+
+def test_channel_is_active_rules():
+    from nilm.metrics import channel_is_active
+
+    assert not channel_is_active("fridge", np.r_[np.zeros(990), np.full(10, 219.0)])  # never really on
+    assert channel_is_active("fridge", np.r_[np.zeros(500), np.full(500, 90.0)])
+    assert not channel_is_active("water_pump", np.r_[np.zeros(1000)])
+    assert channel_is_active("water_pump", np.r_[np.zeros(950), np.full(50, 800.0)])
+    assert channel_is_active("ac", np.zeros(10))  # AC channels are never filtered
+    assert not channel_is_active("fridge", np.array([np.nan, np.nan]))
+
+
+def test_splits_drop_dead_channels_and_export_available():
+    summary = make_summary()
+    active = {("h21", "fridge"): False}  # h21 is in the "ac;fridge" group (houses 21 to 28)
+    result = make_splits(summary, seed=1, active=active)
+    assert "fridge" not in result["available"]["h21"] and "ac" in result["available"]["h21"]
+    assert result["dropped_dead_channels"] == {"h21": ["fridge"]}
+    assert set(result["available"]) == set(summary[summary.usable].house)
+
+
+def test_load_house_available_masks_other_appliances(tmp_path):
+    from data.preprocess import load_house, save_house
+
+    n = 30
+    ts = pd.date_range("2018-06-01", periods=n, freq="min").strftime("%Y-%m-%d %H:%M:%S")
+    pd.DataFrame({"Date_Time": ts, "Usage_kW": 0.5, "AC_kW": 0.2, "Refrigerator_kW": 0.1}).to_csv(tmp_path / "House1.csv", index=False)
+    df = process_house(tmp_path / "House1.csv", "Usage_kW", {"ac": ["AC_kW"], "fridge": ["Refrigerator_kW"]})
+    save_house(df, tmp_path, "h01")
+    kept = load_house(tmp_path, "h01", ["ac"])
+    assert kept["ac_w"].notna().all() and kept["fridge_w"].isna().all() and kept["other_w"].notna().all()
+    assert load_house(tmp_path, "h01")["fridge_w"].notna().all()  # no filter: unchanged

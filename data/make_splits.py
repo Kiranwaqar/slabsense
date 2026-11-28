@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # so "data" and "nilm" import when run as a script
+
 APPLIANCES = ["ac", "fridge", "water_pump"]
 SEED = 42
 MIN_TEST_HOUSES = 2
@@ -42,12 +44,35 @@ def split_group(houses, rng):
     return train, val, test
 
 
-def make_splits(summary, seed=SEED):
-    """summary: DataFrame with columns house, usable, appliances (semicolon list)."""
+def compute_activity(processed, summary):
+    """{(house, appliance): True/False} using nilm.metrics.channel_is_active on the processed files."""
+    from data.preprocess import load_house
+    from nilm.metrics import channel_is_active
+
+    active = {}
+    for r in summary[summary["usable"].astype(bool)].itertuples():
+        apps = [a for a in str(r.appliances).split(";") if a]
+        if apps:
+            df = load_house(processed, r.house)
+            for a in apps:
+                active[(r.house, a)] = channel_is_active(a, df[f"{a}_w"].to_numpy())
+    return active
+
+
+def make_splits(summary, seed=SEED, active=None):
+    """summary: DataFrame with columns house, usable, appliances (semicolon list).
+    active: optional {(house, appliance): bool}; appliances marked False (dead channels) are dropped for that house."""
     rng = random.Random(seed)
     usable = summary[summary["usable"].astype(bool)].copy()
     usable["appliances"] = usable["appliances"].fillna("")
     avail = {r.house: [a for a in str(r.appliances).split(";") if a] for r in usable.itertuples()}
+    dropped = {}
+    if active is not None:
+        for house, apps in avail.items():
+            keep = [a for a in apps if active.get((house, a), True)]
+            if len(keep) != len(apps):
+                dropped[house] = [a for a in apps if a not in keep]
+            avail[house] = keep
     unlabeled = sorted(h for h, apps in avail.items() if not apps)
     groups = {}
     for house, apps in avail.items():
@@ -81,6 +106,8 @@ def make_splits(summary, seed=SEED):
         "test": sorted(test),
         "unlabeled": unlabeled,
         "appliance_houses_per_split": counts,
+        "available": {h: sorted(a) for h, a in sorted(avail.items())},
+        "dropped_dead_channels": dropped,
         "warnings": warnings,
     }
 
@@ -90,9 +117,11 @@ def main(argv=None):
     parser.add_argument("--summary", required=True)
     parser.add_argument("--out", default=str(Path(__file__).resolve().parent / "splits.json"))
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--processed", help="processed folder; if given, dead appliance channels are dropped (see nilm.metrics.channel_is_active)")
     args = parser.parse_args(argv)
     summary = pd.read_csv(args.summary, keep_default_na=False)
-    result = make_splits(summary, seed=args.seed)
+    active = compute_activity(args.processed, summary) if args.processed else None
+    result = make_splits(summary, seed=args.seed, active=active)
     Path(args.out).write_text(json.dumps(result, indent=2))
     print(f"train {len(result['train'])}, val {len(result['val'])}, test {len(result['test'])}, unlabeled {len(result['unlabeled'])}")
     print("Houses per appliance in each split:")
@@ -100,6 +129,8 @@ def main(argv=None):
     print("| --- |" + " --- |" * len(APPLIANCES))
     for name, c in result["appliance_houses_per_split"].items():
         print(f"| {name} | " + " | ".join(str(c[a]) for a in APPLIANCES) + " |")
+    if result["dropped_dead_channels"]:
+        print("Dead channels dropped (house: appliances):", result["dropped_dead_channels"])
     for w in result["warnings"]:
         print("WARNING:", w)
     print(f"Saved {args.out}")
