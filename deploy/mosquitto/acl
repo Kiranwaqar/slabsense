@@ -20,6 +20,7 @@ user replayer
 topic write slabsense/h01/aggregate
 topic write slabsense/h02/aggregate
 user slab
+topic read slabsense/+/aggregate
 topic read slabsense/+/appliances
 topic write slabsense/+/projection
 topic write slabsense/+/alert
