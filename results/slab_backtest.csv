@@ -1,0 +1,2 @@
+house,month,coverage,actual_kwh,crossed,cross_ts,first_warn_ts,first_critical_ts,lead_days,missed,false_alarm,alerts,est_bill_pkr,err_day5_pct,err_day10_pct,err_day15_pct,err_day20_pct
+h01,2018-06,1.0,309.21,True,2018-06-19T10:00:00+00:00,2018-06-03T00:00:00+00:00,2018-06-15T00:15:00+00:00,16.42,False,False,2,12513.0,8.11,6.76,8.58,4.75

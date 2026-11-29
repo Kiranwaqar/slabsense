@@ -1,0 +1,2 @@
+sources,house_months,houses,crossed_months,detected,detection_rate,missed,false_alarms,false_alarm_rate,false_alarm_share,lead_days_median,lead_days_mean,alerts_per_month,within10_day5,mape_day5,within10_day10,mape_day10,within10_day15,mape_day15,within10_day20,mape_day20
+C:\maryam\slabsense\samples\h01_30days.csv,1,1,1,1,1.0,0,0,0.0,,16.42,16.42,2.0,1.0,8.11,1.0,6.76,1.0,8.58,1.0,4.75
