@@ -1,2 +1,4 @@
-# Reference PDFs (tariff notice, proposal) stay local: they are large and not ours to publish.
-reference/
+# Reference files kept local (the proposal and Member 1's plan are not ours to publish).
+# The tariff notice S.R.O. 279(I)/2026 IS committed: it is the source of slab/tariff.yaml.
+reference/*
+!reference/S.R.O. 279(1)2026 dated 12-02-2026.pdf
