@@ -112,5 +112,5 @@ taxes_included: false            # the bill estimate excludes taxes; say so in t
 # Warning levels (slab/api.py). Tuned with the backtest (results/slab_backtest.csv).
 warnings:
   critical_within_days: 3   # critical: the projected cross date is this many days away or less
-  min_days: 2               # no warning in the first days of a month (too little data)
+  min_days: 2               # no warning until this many days after the month's first reading (too little data)
   hysteresis_kwh: 5         # a warning clears only when the projection is this far below 200

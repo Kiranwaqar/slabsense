@@ -94,3 +94,16 @@ def test_real_sample_house(tariff):
     [row] = backtest_house(house, frame, tariff)
     assert row["actual_kwh"] == pytest.approx(frame["aggregate_w"].sum() / 60000, rel=1e-3)
     assert row["crossed"] and not row["missed"] and row["lead_days"] > 10
+
+
+def test_run_scores_every_setting_once_per_house(tmp_path, tariff):
+    from slab.backtest import run
+
+    csv = tmp_path / "h05.csv"
+    frame = steady(300).reset_index().rename(columns={"index": "ts"})
+    frame["ts"] = frame["ts"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    frame.assign(house="h05").to_csv(csv, index=False)
+    late = Tariff(dict(tariff.config, warnings=dict(tariff.config["warnings"], min_days=5)))
+    rows = run([str(csv)], {"base": tariff, "late": late}, log=lambda s: None)
+    assert rows["base"][0]["first_warn_ts"].startswith("2026-06-03")
+    assert rows["late"][0]["first_warn_ts"].startswith("2026-06-06")

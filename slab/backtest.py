@@ -35,6 +35,7 @@ Totals (results/slab_backtest_summary.csv):
 import argparse
 import csv
 import sys
+from datetime import timedelta
 from itertools import product
 from pathlib import Path
 
@@ -83,13 +84,13 @@ def blocks(frame):
 
 
 def month_coverage(frame):
+    """{"YYYY-MM": share of the month's minutes that have a reading}."""
     watts = frame["aggregate_w"]
-    counts = watts.notna().groupby(watts.index.strftime("%Y-%m")).sum()
-    out = {}
-    for month, count in counts.items():
-        start = pd.Timestamp(month + "-01", tz="UTC")
-        out[month] = count / (start.days_in_month * 1440)
-    return out
+    watts = watts[~watts.index.duplicated()]
+    index = watts.index
+    counts = watts.notna().groupby([index.year, index.month]).sum()
+    return {f"{y:04d}-{m:02d}": count / (pd.Timestamp(year=y, month=m, day=1).days_in_month * 1440)
+            for (y, m), count in counts.items()}
 
 
 def backtest_house(house, frame, tariff, min_coverage=0.9):
@@ -125,16 +126,20 @@ def backtest_house(house, frame, tariff, min_coverage=0.9):
             row[f"err_day{day}_pct"] = round((projected - actual) / actual * 100, 2) if projected and actual else ""
         rows.append(row)
 
-    for start, block in blocks(frame).iterrows():
-        key = start.strftime("%Y-%m")
+    table = blocks(frame)
+    step = timedelta(minutes=BLOCK_MIN)
+    for start, kwh, minutes, peak in zip(table.index.to_pydatetime(), table["kwh"].to_numpy(),
+                                         table["minutes"].to_numpy(), table["peak_w"].to_numpy()):
+        key = f"{start.year:04d}-{start.month:02d}"
         if key != month:
             finish()
             month = key
+            month_start = start.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
             state = {"cross_ts": None, "first_warn": None, "first_critical": None, "alerts": 0, "level": None,
                      "day_projection": {}, "last_end": None}
-        end = start + pd.Timedelta(minutes=BLOCK_MIN)
-        p = engine.update(start.to_pydatetime(), {"other": block.kwh}, power_w=block.peak_w,
-                          total_kwh=block.kwh, minutes=block.minutes)
+        end = start + step
+        p = engine.update(start, {"other": float(kwh)}, power_w=float(peak), total_kwh=float(kwh),
+                          minutes=float(minutes))
         if p is None:
             continue
         state["last_end"] = end
@@ -147,7 +152,7 @@ def backtest_house(house, frame, tariff, min_coverage=0.9):
             state["first_warn"] = end
         if p.level == "critical" and state["first_critical"] is None:
             state["first_critical"] = end
-        day = (end - pd.Timestamp(month + "-01", tz="UTC")).total_seconds() / 86400
+        day = (end - month_start).total_seconds() / 86400
         for check in CHECK_DAYS:   # the first projection at or after the end of day N
             if day >= check and check not in state["day_projection"]:
                 state["day_projection"][check] = p.projected_kwh
@@ -196,13 +201,15 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def run(sources, tariff, min_coverage=0.9, log=print):
-    rows = []
+def run(sources, tariffs, min_coverage=0.9, log=print):
+    """tariffs: {name: Tariff}. Each house is loaded once and scored with every tariff/setting.
+    Returns {name: rows}."""
+    rows = {name: [] for name in tariffs}
     for spec in sources:
         for house, frame in load_source(spec):
-            house_rows = backtest_house(house, frame, tariff, min_coverage)
-            log(f"{house}: {len(house_rows)} month(s) scored")
-            rows += house_rows
+            for name, tariff in tariffs.items():
+                rows[name] += backtest_house(house, frame, tariff, min_coverage)
+            log(f"{house}: {sum(1 for r in rows[next(iter(tariffs))] if r['house'] == house)} month(s) scored")
     return rows
 
 
@@ -226,7 +233,13 @@ def main(argv=None):
 
     sources = args.sources or default_sources()
     base = Tariff.load(args.tariff)
-    rows = run(sources, base, args.min_coverage)
+    tariffs = {"base": base}
+    if args.sweep:   # when warnings may start x how far under 200 a warning clears (critical: fixed)
+        for min_days, hysteresis in product((1, 2, 3, 5), (0, 5, 10)):
+            warnings = dict(base.config.get("warnings", {}), min_days=min_days, hysteresis_kwh=hysteresis)
+            tariffs[(min_days, hysteresis)] = Tariff(dict(base.config, warnings=warnings))
+    all_rows = run(sources, tariffs, args.min_coverage)
+    rows = all_rows["base"]
     out = Path(args.out)
     write_csv(out, rows)
     summary = summarize(rows, {"sources": " ".join(sources)})
@@ -236,13 +249,8 @@ def main(argv=None):
         print(f"  {key}: {value}")
 
     if args.sweep:
-        results = []
-        for min_days, critical, hysteresis in product((1, 2, 3, 5), (2, 3, 5), (0, 5, 10)):
-            config = dict(base.config, warnings={"min_days": min_days, "critical_within_days": critical,
-                                                 "hysteresis_kwh": hysteresis})
-            rows = run(sources, Tariff(config), args.min_coverage, log=lambda s: None)
-            results.append(summarize(rows, {"min_days": min_days, "critical_within_days": critical,
-                                            "hysteresis_kwh": hysteresis}))
+        results = [summarize(all_rows[key], {"min_days": key[0], "hysteresis_kwh": key[1]})
+                   for key in tariffs if key != "base"]
         sweep = out.with_name(out.stem + "_sweep.csv")
         write_csv(sweep, results)
         print(f"wrote {sweep} ({len(results)} settings)")

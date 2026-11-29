@@ -21,8 +21,8 @@ How the projection works:
     top_share: its share of the month's energy.
   - est_bill_pkr: the bill for the projected month-end units (no taxes), see slab/tariff.py.
   - level: None, "warn" (projected above 200) or "critical" (cross date within critical_within_days,
-    or already crossed). No warning in the first min_days days; a warning clears only when the
-    projection drops hysteresis_kwh below 200, so it does not flicker.
+    or already crossed). No warning until min_days days after the month's first reading; a warning
+    clears only when the projection drops hysteresis_kwh below 200, so it does not flicker.
   - top_cut_needed: how much less the top appliance must be used for the rest of the month to end at
     200 (0.3 = 30% less); the alert text suggests it. what_if() tries any change, e.g. {"ac": -0.3}.
 """
@@ -145,6 +145,7 @@ class SlabEngine:
         self.kwh = {}                 # appliance -> kWh this month (from the appliances estimates)
         self.meter_kwh = None         # kWh this month from the meter total, when update() gets total_kwh
         self.covered_min = 0.0        # minutes with a reading this month
+        self.first_ts = None          # first reading of this month
         self.peak_w = 0.0
         self.crossed_on = None        # date the month total went above the limit
         self.level = None
@@ -175,6 +176,8 @@ class SlabEngine:
             self._close_month()
             self._start_month(moment)
         self.last_ts = moment
+        if self.first_ts is None:
+            self.first_ts = moment
         self.last_minutes = minutes = self.interval_min if minutes is None else float(minutes)
 
         for name, value in kwh_by_appliance.items():
@@ -276,7 +279,8 @@ class SlabEngine:
             cut = (projected - limit) / top_future
 
         days_elapsed = (reading_end - self.month_start).total_seconds() / 86400
-        self.level = self._next_level(mtd, projected, cross, days_elapsed)
+        data_days = (reading_end - self.first_ts).total_seconds() / 86400
+        self.level = self._next_level(mtd, projected, cross, data_days)
         return Projection(
             ts=format_ts(self.last_ts), mtd_kwh=mtd, projected_kwh=projected, margin_kwh=limit - projected,
             cross_date=cross.isoformat() if cross else None, top_appliance=top, top_share=share,
@@ -285,11 +289,11 @@ class SlabEngine:
             top_cut_needed=cut,
         )
 
-    def _next_level(self, mtd, projected, cross, days_elapsed):
+    def _next_level(self, mtd, projected, cross, data_days):
         t = self.tariff
         if mtd > t.limit:
             return "critical"
-        if days_elapsed < t.min_days:
+        if data_days < t.min_days:   # days since the month's first reading, so a mid-month start also waits
             return None
         days_to_cross = (cross - self.last_ts.date()).days if cross is not None else None
         if projected > t.limit:

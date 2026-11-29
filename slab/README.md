@@ -59,7 +59,8 @@ python -m slab.backtest data/processed --sweep
   month's energy.
 - **Bill (PKR, no taxes):** for the projected month-end units, see below.
 - **Warning level:** `warn` when the projection is above 200, `critical` when the cross date is 3 days away or
-  less (or 200 is already crossed). No warning in the first 2 days of a month (too little data). A warning clears
+  less (or 200 is already crossed). No warning until 2 days after the month's first reading (too little data;
+  counting from the first reading means a replay or restart in the middle of a month also waits). A warning clears
   only when the projection falls 5 kWh below 200, so it does not flicker. All three numbers are in `tariff.yaml`.
 - **Suggested cut:** how much less the top appliance must be used for the rest of the month to end at 200. The
   alert text includes it when it is possible (95% or less), e.g. "Using the AC 20% less for the rest of the month

@@ -155,6 +155,14 @@ def test_no_warning_in_the_first_days():
     assert p.projected_kwh > 200 and p.level is None
 
 
+def test_mid_month_start_also_waits_for_two_days_of_data():
+    engine = SlabEngine()
+    p = feed(engine, "2026-06-15T00:00:00Z", 60, {"ac": 2000, "other": 100})
+    assert p.projected_kwh > 200 and p.level is None          # 1 hour of data is not enough to warn
+    p = feed(engine, "2026-06-15T01:00:00Z", 2 * 1440, {"ac": 2000, "other": 100})
+    assert p.level in ("warn", "critical")
+
+
 def test_critical_close_to_the_cross_date_and_after_crossing():
     engine = SlabEngine(interval_min=10)          # one reading per 10 minutes
     levels = {}
