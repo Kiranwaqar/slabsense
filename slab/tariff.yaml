@@ -1,57 +1,116 @@
 # Tariff settings for the slab engine. Owner: Member 3.
 #
-# Every number here must come from the official NEPRA / Power Division
-# notification, with its source and date. News reports differ, so the values
-# below are STARTING POINTS FROM NEWS REPORTS (late 2026), not verified.
-# Where a value is not yet known it is null. Replace nulls, set verified: true,
-# and fill in source and as_of for each line.
+# Source: NEPRA decision notified by the Ministry of Energy (Power Division) as
+# S.R.O. 279(I)/2026 dated 12 February 2026, Annex A-1 "General supply tariff -
+# Residential" (sanctioned load less than 5 kW), column D "GOP applicable variable
+# charges" (Rs/kWh) and column B "Fixed charges" (Rs/kW/month).
+# It modifies S.R.O. 41(I)/2026 to 52(I)/2026 dated 13 January 2026.
+# Values were read by eye from a low-resolution scan: re-check them against the PDF.
+# Rows above 300 units are very blurry: they are a best reading, marked verified: false.
+# Quarterly adjustments notified later (for example S.R.O. 953(I)/2026) were not checked.
+# Column C ("uniform determined tariff with PYA") is NEPRA's cost-based rate, not what
+# households pay, so it is not used.
 
-as_of: null            # date of the notification you copied the numbers from
+as_of: 2026-02-12      # date of the notification the numbers come from
 
 # How the 200-unit rule works:
 #   six_month_memory: crossing 200 units once keeps the household non-protected
-#                     for the following months (the rule as reported in 2026)
+#                     for the following `memory_months` months
 #   single_month:     only the month that crosses 200 pays the higher rate
-#                     (a change the government was reported to be considering)
+# This SRO does not define "protected". Check the definition in NEPRA's tariff
+# determination and set the mode you use in the report.
 rule_mode: six_month_memory
+memory_months: 6
 protected_limit_units: 200
+# With no earlier months of data, the household is assumed protected at the start.
+assume_protected_at_start: true
+
+# Footnotes under Annex A-1:
+#   "As per Authority's decision only protected residential consumers will be given
+#    the benefit of one previous slab."
+#   "As per Authority's decision, residential life line consumer will not be given any
+#    slab benefit."
+# How the bill estimate applies them (slab/tariff.py):
+#   protected:     the units in the previous slab are charged at the previous slab's rate,
+#                  e.g. 150 units = 100 x 10.54 + 50 x 13.01. With only two protected
+#                  slabs this is the same as charging every slab at its own rate.
+#   non_protected: no slab benefit, so ALL units are charged at the rate of the slab the
+#                  month's total falls in, e.g. 250 units = 250 x 33.10.
+slab_benefit: protected_only
 
 protected:
   - up_to_units: 100
-    rate_pkr_per_unit: 10.0      # reported "around Rs10"
-    verified: false
-    source: "news report, Aug 2026 (check against NEPRA notification)"
+    rate_pkr_per_unit: 10.54
+    verified: true
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (read from scan)"
   - up_to_units: 200
-    rate_pkr_per_unit: 13.0      # reported "around Rs13 to 13.5"
-    verified: false
-    source: "news report, Aug 2026 (check against NEPRA notification)"
+    rate_pkr_per_unit: 13.01
+    verified: true
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (read from scan)"
 
 non_protected:
-  # Fill from the notification. Reports gave conflicting figures, so no guess here.
   - up_to_units: 100
-    rate_pkr_per_unit: null
-    verified: false
-    source: null
+    rate_pkr_per_unit: 22.44
+    verified: true
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (read from scan)"
   - up_to_units: 200
-    rate_pkr_per_unit: null
-    verified: false
-    source: null
+    rate_pkr_per_unit: 28.91
+    verified: true
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (read from scan)"
   - up_to_units: 300
-    rate_pkr_per_unit: null
+    rate_pkr_per_unit: 33.10
+    verified: true
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (read from scan)"
+  # Rows below: best reading of a very blurry scan. Check before relying on them.
+  - up_to_units: 400
+    rate_pkr_per_unit: 36.46       # could be 38.46
     verified: false
-    source: null
-  - up_to_units: null            # above the last limit
-    rate_pkr_per_unit: null
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (blurry, low confidence)"
+  - up_to_units: 500
+    rate_pkr_per_unit: 38.95
     verified: false
-    source: null
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (blurry, low confidence)"
+  - up_to_units: 600
+    rate_pkr_per_unit: 40.22
+    verified: false
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (blurry, low confidence)"
+  - up_to_units: 700
+    rate_pkr_per_unit: 41.85       # could be 41.88
+    verified: false
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (blurry, low confidence)"
+  - up_to_units: null              # above 700 units
+    rate_pkr_per_unit: 47.20
+    verified: false
+    source: "S.R.O. 279(I)/2026, Annex A-1, col. D (blurry, low confidence)"
 
-fixed_charges_pkr:
-  protected_up_to_100: 200       # reported, NEPRA Feb 2026
-  protected_up_to_200: 300       # reported, NEPRA Feb 2026
+# Fixed charges are Rs per kW per month (column B), not a flat amount; the slab the
+# month's total falls in decides the rate.
+# Footnotes: "The fixed charges for Non-ToU domestic consumers shall be applicable based
+# on the sanctioned load." The "50% of the sanctioned load or MDI, whichever is higher"
+# rule is for ToU consumers (sanctioned load 5 kW and above), not for this category.
+# The data has no sanctioned load, so the engine uses the house's peak power so far this
+# month as a stand-in (a sanctioned load must be at least the peak the house draws), unless
+# sanctioned_load_kw is set below. Say so in the report.
+fixed_charges_pkr_per_kw_month:
+  protected_up_to_100: 200
+  protected_up_to_200: 300
   non_protected_up_to_100: 275
   non_protected_up_to_200: 300
   non_protected_up_to_300: 350
-  verified: false
-  source: "news report, Feb 2026 (check against NEPRA notification)"
+  non_protected_up_to_400: 400     # rows from here on: blurry, verified: false
+  non_protected_up_to_500: 500
+  non_protected_up_to_600: 675
+  non_protected_up_to_700: 675
+  non_protected_above_700: 675
+  verified: true                   # true for the rows up to 300 only
+  source: "S.R.O. 279(I)/2026, Annex A-1, col. B (read from scan)"
+load_kw_source: peak_power_so_far_this_month   # computed from the data by the slab engine
+sanctioned_load_kw: null           # set a number to use it instead of the peak power
 
 taxes_included: false            # the bill estimate excludes taxes; say so in the report
+
+# Warning levels (slab/api.py). Tuned with the backtest (results/slab_backtest.csv).
+warnings:
+  critical_within_days: 3   # critical: the projected cross date is this many days away or less
+  min_days: 2               # no warning in the first days of a month (too little data)
+  hysteresis_kwh: 5         # a warning clears only when the projection is this far below 200
