@@ -17,6 +17,7 @@ changes. Message formats and topics are in `docs/contracts.md`.
 | `reference/` | The tariff notice and the proposal (PDFs). Kept out of git by `slab/.gitignore`. |
 
 Tests: `tests/test_slab.py`, `tests/test_slab_runner.py`, `tests/test_slab_backtest.py` (run `pytest`).
+The backtest on `data/processed/` reads parquet files, so `pip install -r requirements.txt` (it includes pyarrow).
 
 ## Run it
 
@@ -32,10 +33,24 @@ python -m edge.plug                         # optional: the virtual smart plug o
 | `--units` | `auto` | `auto`: a minute's units come from the meter (`aggregate`) when it has arrived, else from the sum of the appliances. `appliances`: always the sum. |
 | `--window-min` | 15 | Projection every N simulated minutes. |
 | `--no-commands` | off | Do not send smart-plug commands. |
-| `--limit-at` | `critical` | Level at which the top appliance is limited (`warn` or `critical`). |
+| `--limit-at` | `critical` | Level at which an appliance is limited (`warn` or `critical`). |
+| `--limitable` | `ac water_pump` | Appliances the plug may limit; the one with the most energy this month is chosen. Never the fridge. |
 | `--state-file` | none | Save the month's totals on exit and load them on start, so a restart does not start the month from zero. |
 | `--exit-after-idle-s` | 0 (never) | Stop when no message has arrived for this long; publishes the last open window. |
 | `--host --port --username --password --ca` | | Broker settings, or the `SLABSENSE_MQTT_*` variables (see `edge/mqttio.py`). |
+
+With Member 4's secured stack (`python deploy/setup.py` and `docker compose up -d --build --wait` first), the
+broker is TLS on port 8883 and each part logs in as its own user. In PowerShell:
+
+```
+$env:SLABSENSE_MQTT_PORT = "8883"; $env:SLABSENSE_MQTT_CA = "deploy/secrets/ca.crt"
+$env:SLABSENSE_MQTT_USERNAME = "slab"; $env:SLABSENSE_MQTT_PASSWORD = "<SLAB_PASSWORD from .env>"
+python -m slab.runner --exit-after-idle-s 30 --state-file results/slab_state.pkl
+```
+
+Start the edge service (user `edge`) and the plug (user `plug`) the same way, wait until the edge says
+`listening`, then start the replayer (user `replayer`). The writer stores our `projection` and `alert` messages in
+InfluxDB and Grafana shows them.
 
 Without MQTT:
 
@@ -70,8 +85,10 @@ python -m slab.backtest data/processed --sweep
 
 The NILM model's appliance estimates do not always add up to the meter: when it over-estimates, `other` is set to
 0 instead of going negative. On the real sample house the estimates add up to 6% more than the meter. So with
-`--units auto` the runner takes units from `aggregate` and uses the appliances only for shares. The broker must
-allow the `slab` user to read `slabsense/+/aggregate`; without that it falls back to the appliance sum.
+`--units auto` the runner takes units from `aggregate` and uses the appliances only for shares. The broker allows
+the `slab` user to read `slabsense/+/aggregate` (Member 4's `deploy/mosquitto/acl`). Meter readings wait up to a
+month for their appliances message, because in a fast replay the edge can be minutes behind the meter. A minute
+with no meter reading falls back to the appliance sum.
 
 ## The tariff
 
@@ -108,8 +125,8 @@ The fridge is the top appliance because most of this house's use is `other`, whi
 - `projection`: every window (ts = window end: readings 14:00 to 14:14 give a projection at 14:15).
 - `alert`: only when the level changes to `warn` or `critical`. The schema has no "cleared" level, so a cleared
   warning is logged and only shows as the plug's `restore` command.
-- `command`: `limit` the top appliance when the level reaches `--limit-at`; `restore` it when the warning clears
-  or a new month starts. Never for `other`.
+- `command`: `limit` the `--limitable` appliance with the most energy when the level reaches `--limit-at`;
+  `restore` it when the warning clears or a new month starts. Never the fridge or `other`.
 
 ## Limitations
 
