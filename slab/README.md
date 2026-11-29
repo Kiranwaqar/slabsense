@@ -130,8 +130,9 @@ The fridge is the top appliance because most of this house's use is `other`, whi
 
 ## Limitations
 
-- The projection assumes the rest of the month looks like the month so far; a heat wave late in the month comes
-  as a late warning (see the backtest's `missed` column).
+- The projection assumes the rest of the month looks like the month so far. On 101 houses (1,119 months,
+  `results/slab_backtest_summary.csv`): 99.6% of crossings warned in time, but early-month projections are rough
+  (within 10% for 50% of months at day 10, 73% at day 20) and 1 in 5 warnings near the line is a false alarm.
 - Without `--state-file`, a restart starts the month from zero for the houses it was tracking.
 - A house's protected status needs earlier months; with none, it is assumed protected at the start.
 - The bill excludes taxes and adjustments, so it is lower than a real bill.

@@ -107,3 +107,15 @@ def test_run_scores_every_setting_once_per_house(tmp_path, tariff):
     rows = run([str(csv)], {"base": tariff, "late": late}, log=lambda s: None)
     assert rows["base"][0]["first_warn_ts"].startswith("2026-06-03")
     assert rows["late"][0]["first_warn_ts"].startswith("2026-06-06")
+
+
+def test_empty_months_are_not_scored(tariff):
+    assert backtest_house("h01", steady(5), tariff) == []          # 3.6 kWh: dead meter or empty house
+
+
+def test_summary_groups(tariff):
+    from slab.backtest import groups
+
+    rows = backtest_house("h01", steady(300), tariff) + backtest_house("h02", steady(1000), tariff)
+    g = groups(rows)
+    assert [len(v) for v in g.values()] == [2, 1]                 # 216 kWh is near the line, 720 kWh is not

@@ -1,2 +1,3 @@
-sources,house_months,houses,crossed_months,detected,detection_rate,missed,false_alarms,false_alarm_rate,false_alarm_share,lead_days_median,lead_days_mean,alerts_per_month,within10_day5,mape_day5,within10_day10,mape_day10,within10_day15,mape_day15,within10_day20,mape_day20
-C:\maryam\slabsense\samples\h01_30days.csv,1,1,1,1,1.0,0,0,0.0,,16.42,16.42,2.0,1.0,8.11,1.0,6.76,1.0,8.58,1.0,4.75
+group,sources,house_months,houses,crossed_months,detected,detection_rate,missed,false_alarms,false_alarm_rate,false_alarm_share,lead_days_median,lead_days_mean,alerts_per_month,within10_day5,mape_day5,within10_day10,mape_day10,within10_day15,mape_day15,within10_day20,mape_day20
+all,data/processed,1119,101,909,905,0.996,4,56,0.058,0.267,8.77,10.55,1.63,0.355,23.58,0.5,16.5,0.613,11.93,0.733,8.13
+near_line_150_300,data/processed,263,72,169,169,1.0,0,42,0.199,0.447,21.62,20.85,1.7,0.479,19.61,0.593,14.44,0.681,10.02,0.772,6.65

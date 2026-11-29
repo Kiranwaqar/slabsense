@@ -12,7 +12,9 @@ Writes
 Method: each house's real meter readings (aggregate_w) are fed to the same SlabEngine the runner uses, in
 15-minute blocks (the runner publishes every 15 simulated minutes, so warnings are checked at the same moments).
 Units come from the meter, as in the runner with --units auto. Only months with at least --min-coverage of
-their minutes are scored, so a month with a dead meter does not count.
+their minutes and at least 10 kWh are scored, so a month with a dead meter or an empty house does not count.
+The summary has one row for all months and one for months that ended between 150 and 300 kWh (near the line,
+where a warning matters most); the sweep has both rows for each setting.
 
 Per house-month (results/slab_backtest.csv):
     actual_kwh       the month's units (measured, plus missed minutes at the month's average rate)
@@ -47,6 +49,8 @@ from slab.tariff import DEFAULT_TARIFF, ROOT, Tariff
 
 RESULTS = ROOT / "results"
 CHECK_DAYS = (5, 10, 15, 20)
+MIN_KWH = 10                  # months below this (dead meter, empty house) are not scored
+NEAR_LINE_KWH = (150, 300)    # months ending in this range are also summarised on their own
 BLOCK_MIN = 15
 
 
@@ -93,9 +97,9 @@ def month_coverage(frame):
             for (y, m), count in counts.items()}
 
 
-def backtest_house(house, frame, tariff, min_coverage=0.9):
+def backtest_house(house, frame, tariff, min_coverage=0.9, min_kwh=MIN_KWH, prepared=None):
     """Rows (dicts) for each scored month of one house."""
-    coverage = month_coverage(frame)
+    table, coverage = prepared if prepared is not None else prepare(frame)
     engine = SlabEngine(tariff, interval_min=BLOCK_MIN)
     limit = tariff.limit
     rows, month, state = [], None, None
@@ -104,6 +108,8 @@ def backtest_house(house, frame, tariff, min_coverage=0.9):
         if state is None or coverage.get(month, 0) < min_coverage:
             return
         actual = engine._projected()
+        if actual < min_kwh:   # dead meter or empty house: nothing to warn about, do not score it
+            return
         crossed = actual > limit
         cross_ts = state["cross_ts"] or (state["last_end"] if crossed else None)
         warn_ts = state["first_warn"]
@@ -126,7 +132,6 @@ def backtest_house(house, frame, tariff, min_coverage=0.9):
             row[f"err_day{day}_pct"] = round((projected - actual) / actual * 100, 2) if projected and actual else ""
         rows.append(row)
 
-    table = blocks(frame)
     step = timedelta(minutes=BLOCK_MIN)
     for start, kwh, minutes, peak in zip(table.index.to_pydatetime(), table["kwh"].to_numpy(),
                                          table["minutes"].to_numpy(), table["peak_w"].to_numpy()):
@@ -158,6 +163,12 @@ def backtest_house(house, frame, tariff, min_coverage=0.9):
                 state["day_projection"][check] = p.projected_kwh
     finish()
     return rows
+
+
+def groups(rows):
+    """All scored months, and the months that ended near the line (where a warning matters most)."""
+    low, high = NEAR_LINE_KWH
+    return {"all": rows, f"near_line_{low}_{high}": [r for r in rows if low <= r["actual_kwh"] <= high]}
 
 
 def summarize(rows, setting=None):
@@ -201,14 +212,20 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def prepare(frame):
+    """The 15-minute blocks and the monthly coverage of one house (shared by every setting)."""
+    return blocks(frame), month_coverage(frame)
+
+
 def run(sources, tariffs, min_coverage=0.9, log=print):
     """tariffs: {name: Tariff}. Each house is loaded once and scored with every tariff/setting.
     Returns {name: rows}."""
     rows = {name: [] for name in tariffs}
     for spec in sources:
         for house, frame in load_source(spec):
+            prepared = prepare(frame)
             for name, tariff in tariffs.items():
-                rows[name] += backtest_house(house, frame, tariff, min_coverage)
+                rows[name] += backtest_house(house, frame, tariff, min_coverage, prepared=prepared)
             log(f"{house}: {sum(1 for r in rows[next(iter(tariffs))] if r['house'] == house)} month(s) scored")
     return rows
 
@@ -229,6 +246,7 @@ def main(argv=None):
                                                                         "share of minutes")
     parser.add_argument("--out", default=str(RESULTS / "slab_backtest.csv"))
     parser.add_argument("--sweep", action="store_true", help="also try other warning settings")
+    parser.add_argument("--quiet", action="store_true", help="no line per house")
     args = parser.parse_args(argv)
 
     sources = args.sources or default_sources()
@@ -238,19 +256,23 @@ def main(argv=None):
         for min_days, hysteresis in product((1, 2, 3, 5), (0, 5, 10)):
             warnings = dict(base.config.get("warnings", {}), min_days=min_days, hysteresis_kwh=hysteresis)
             tariffs[(min_days, hysteresis)] = Tariff(dict(base.config, warnings=warnings))
-    all_rows = run(sources, tariffs, args.min_coverage)
+    all_rows = run(sources, tariffs, args.min_coverage,
+                   log=(lambda s: None) if args.quiet else (lambda s: print(s, flush=True)))
     rows = all_rows["base"]
     out = Path(args.out)
     write_csv(out, rows)
-    summary = summarize(rows, {"sources": " ".join(sources)})
-    write_csv(out.with_name(out.stem + "_summary.csv"), [summary])
+    summaries = [summarize(subset, {"group": group, "sources": " ".join(sources)})
+                 for group, subset in groups(rows).items()]
+    write_csv(out.with_name(out.stem + "_summary.csv"), summaries)
+    summary = summaries[0]
     print(f"\nwrote {out} ({len(rows)} house-months)")
     for key, value in summary.items():
         print(f"  {key}: {value}")
 
     if args.sweep:
-        results = [summarize(all_rows[key], {"min_days": key[0], "hysteresis_kwh": key[1]})
-                   for key in tariffs if key != "base"]
+        results = [summarize(subset, {"min_days": key[0], "hysteresis_kwh": key[1], "group": group})
+                   for key in tariffs if key != "base"
+                   for group, subset in groups(all_rows[key]).items()]
         sweep = out.with_name(out.stem + "_sweep.csv")
         write_csv(sweep, results)
         print(f"wrote {sweep} ({len(results)} settings)")

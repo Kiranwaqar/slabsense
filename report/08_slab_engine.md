@@ -122,8 +122,9 @@ engine, and a live run of the whole system.
 ## 10.x.1 Backtest method
 
 `slab/backtest.py` feeds a house's real meter readings, month by month, through the same engine the live service
-uses, and checks the warning level every 15 simulated minutes, as the live service does. Only months with at least
-90% of their minutes are scored, so a month where the meter was dead does not count. For each month it records:
+uses, and checks the warning level every 15 simulated minutes, as the live service does. A month is scored only if
+at least 90% of its minutes have a reading and it used at least 10 units, so a month where the meter was dead or
+the house was empty does not count. For each month it records:
 
 - **Lead time:** days between the first warning and the moment the running total actually passed 200.
 - **Missed warning:** the house crossed 200 without a warning before it.
@@ -132,35 +133,66 @@ uses, and checks the warning level every 15 simulated minutes, as the live servi
 - **Month-end error:** how far the projection at the end of day 5, 10, 15 and 20 was from the real month total.
 - **Alerts per month**, to check that the warnings do not flicker.
 
-The results are written to `results/slab_backtest.csv` (one row per house-month) and
-`results/slab_backtest_summary.csv`. With `--sweep` it also tries other warning settings and writes
-`results/slab_backtest_sweep.csv`.
+I ran it on all 101 cleaned houses from Section 5 (42 PRECON, 59 REWDP, about 100 house-years of minute data):
+`python -m slab.backtest data/processed --sweep`. The results are in `results/slab_backtest.csv` (one row per
+house-month), `results/slab_backtest_summary.csv` and `results/slab_backtest_sweep.csv` (other warning settings).
 
-## 10.x.2 Results on the real sample house
+The houses in these datasets use a lot of electricity: the median month is 423 units and 909 of the 1,119 scored
+months went above 200. A warning matters most for a family that ends the month close to the line, so I also report
+the 263 months that ended between 150 and 300 units on their own.
 
-The real sample house (PRECON, June 2018, labelled h01) used 309.2 units in June, so it crossed the line. It
-passed 200 units on 19 June at about 10:00.
+## 10.x.2 Results on 101 houses
 
-| Measure | Result |
-| --- | --- |
-| First warning | 3 June (the earliest the two-day rule allows) |
-| Lead time | **16.4 days** before the house crossed 200 |
-| First critical warning | 15 June, four days before the crossing |
-| Alerts in the month | 2 (warn, then critical), no flickering |
-| Projection error at the end of day 5 / 10 / 15 / 20 | +8.1% / +6.8% / +8.6% / +4.8% |
+| Measure | All 1,119 months | 263 months ending at 150 to 300 units |
+| --- | --- | --- |
+| Months that crossed 200 | 909 | 169 |
+| Crossings warned before they happened | **905 of 909 (99.6%)** | **169 of 169 (100%)** |
+| Lead time, median (middle half) | 8.8 days (4.7 to 15.6) | **21.6 days** (18.8 to 24.4) |
+| False alarms | 56 (5.8% of warnings) | 42 (19.9% of warnings) |
+| Alerts per month | 1.6 | 1.7 |
+| Projection within 10% at the end of day 5 / 10 / 15 / 20 | 36% / 50% / 61% / 73% | 48% / 59% / 68% / 77% |
+| Mean absolute error at day 5 / 10 / 15 / 20 | 23.6% / 16.5% / 11.9% / 8.1% | 19.6% / 14.4% / 10.0% / 6.7% |
 
-Every projection checked was **within the 10% target**, already from day 5. All of them were slightly too high,
-because this house used a little more energy early in the month than later.
+What this shows:
 
-Changing when warnings may start moves the lead time one day per day of waiting (17.4 days with a one-day wait,
-13.4 days with a five-day wait). Changing how far under 200 a warning must fall before it clears made no
-difference for this house, because its projection never came close to 200 again.
+- **The warning works.** Every month near the line that crossed 200 was warned, three weeks ahead in the middle
+  case. Over all months the lead time is shorter only because heavy users cross the line early in the month: the
+  median crossing day is the 12th. The four missed crossings are houses using 2,200 to 2,800 units a month, which
+  pass 200 on the second day, before the two-day wait is over; they get a critical alert the moment they cross.
+- **False alarms are the price, and they sit near the line.** One warning in five for a family ending at 150 to 300
+  units turned out to be unnecessary: a hot start to the month made the projection go above 200, and then the
+  family used less. A false alarm here costs little (the family uses a bit less than it needed to), while a missed
+  crossing costs about 2.5 times the bill, so I chose to accept them.
+- **The 10% target is met for most months only in the second half of the month.** By day 20, 73% of all months and
+  77% of months near the line are within 10%, and the average error is 8.1%. Early in the month the error is large:
+  a household's first days are not a good guide to the rest of the month. The projection is not biased (the
+  average signed error is +2.8% at day 5 and -0.2% at day 20), so it is not consistently too high or too low.
 
-This is **one house-month**, so it cannot give a false-alarm rate: a false alarm needs a month that ends under 200.
-The same script runs on all 101 cleaned houses in `data/processed/` (`python -m slab.backtest data/processed
---sweep`), and those results replace this table once the data is downloaded.
+## 10.x.3 Choosing the warning settings
 
-## 10.x.3 Live run of the whole system
+The sweep tried four values for the wait at the start of the month and three for how far under 200 a warning must
+fall before it clears:
+
+| Wait | Crossings missed (all months) | False alarms (all) | Median lead, near the line |
+| --- | --- | --- | --- |
+| 1 day | 0 | 61 | 22.8 days |
+| **2 days (chosen)** | **4** | **56** | **21.6 days** |
+| 3 days | 35 | 52 | 20.6 days |
+| 5 days | 117 | 45 | 18.6 days |
+
+Two days is the balance point: one day catches the last four extreme houses but adds five false alarms, while
+waiting longer misses many more crossings for a small drop in false alarms. The clearing margin does not change
+which months are warned, only how often the level changes: near the line it lowers the alerts from 2.4 to 1.7 per
+month when going from 0 to 5 units, and only to 1.6 at 10 units, so I kept 5.
+
+## 10.x.4 The real sample house in detail
+
+The sample house used in the live run (PRECON, June 2018, labelled h01) used 309.2 units and passed 200 on 19 June
+at about 10:00. It was warned on 3 June, 16.4 days ahead, and got a critical warning on 15 June, with only two
+alerts in the month. Its projections at the end of day 5, 10, 15 and 20 were 8.1%, 6.8%, 8.6% and 4.8% too high,
+all within the 10% target.
+
+## 10.x.5 Live run of the whole system
 
 I ran the full chain on Member 4's secured deployment (TLS, a separate login for each part): the replayer
 played the real sample house's 30 days, Member 2's edge service ran the real CNN model, my slab service produced
@@ -181,16 +213,21 @@ The first live run is worth mentioning, because it found two bugs that the unit 
 catching up (Section 8.4), and the plug was told to limit the fridge (Section 8.5). Both were fixed and the second
 run above is the result.
 
-## 10.x.4 Units from the appliance estimates
+## 10.x.6 Units from the appliance estimates
 
 Counting units from the appliance estimates instead of the meter gives 326.6 kWh for the same month, 6% too high.
 That is still inside the 10% target on its own, but it adds to the forecasting error, and it moved the predicted
 cross date two days earlier. This is why the live service counts units from the meter (Section 8.4).
 
-## 10.x.5 Limits of this evaluation
+## 10.x.7 Limits of this evaluation
 
-- The projection assumes the rest of the month looks like the month so far. A heat wave in the last week can still
-  push a house over the line with little warning; the backtest's "missed" column measures how often that happens.
+- The projection assumes the rest of the month looks like the month so far. That is why its error is large in the
+  first ten days and why one warning in five near the line is a false alarm. A forecast that uses the weather or
+  last year's same month could do better, but needs data we do not have.
+- The datasets are mostly larger households than the families the protected tariff is meant for; the 150 to 300
+  unit group is the closest match we have.
+- The backtest uses the meter total. With the appliance estimates instead, units are about 6% higher
+  (Section 10.x.6).
 - The bill estimate leaves out taxes and adjustments, and uses the month's peak power in place of the sanctioned
   load, so it shows the size of the jump at 200 units rather than an exact bill.
 - Rates above 300 units come from a blurry scan and are marked unverified; they only affect houses far above the
