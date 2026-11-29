@@ -1,0 +1,31 @@
+user writer
+topic read slabsense/+/summary
+topic read slabsense/+/projection
+topic read slabsense/+/alert
+user fixture
+topic write slabsense/h01/summary
+topic write slabsense/h01/projection
+topic write slabsense/h01/alert
+topic write slabsense/h02/summary
+topic write slabsense/h02/projection
+topic write slabsense/h02/alert
+topic write slabsense/h998/summary
+topic write slabsense/h998/projection
+topic write slabsense/h998/alert
+user edge
+topic read slabsense/+/aggregate
+topic write slabsense/+/appliances
+topic write slabsense/+/summary
+user replayer
+topic write slabsense/h01/aggregate
+topic write slabsense/h02/aggregate
+user slab
+topic read slabsense/+/aggregate
+topic read slabsense/+/appliances
+topic write slabsense/+/projection
+topic write slabsense/+/alert
+topic write slabsense/+/command
+user plug
+topic read slabsense/+/command
+user health
+topic read $SYS/broker/version

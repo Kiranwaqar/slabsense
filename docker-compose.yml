@@ -1,43 +1,151 @@
-# Base services for local development: MQTT broker, database, dashboard.
-# Member 4 owns this file and later adds: TLS and passwords, a cloud writer,
-# the edge/replayer containers, and profiles (edge, cloud_only, multi_house).
-
+x-mqtt: &mqtt
+  SLABSENSE_MQTT_HOST: mosquitto
+  SLABSENSE_MQTT_PORT: 8883
+  SLABSENSE_MQTT_CA: /certs/ca.crt
+x-writer-env: &writer-env
+  MQTT_HOST: mosquitto
+  MQTT_CA: /certs/ca.crt
+  MQTT_PASSWORD: ${WRITER_PASSWORD:?Run python deploy/setup.py}
+  INFLUX_URL: http://influxdb:8086
+  INFLUX_ORG: slabsense
+  INFLUX_BUCKET: slabsense
+  INFLUX_TOKEN: ${INFLUX_TOKEN:?Run setup}
 services:
   mosquitto:
     image: eclipse-mosquitto:2
-    ports:
-      - "1883:1883"
+    ports: ["127.0.0.1:8883:8883"]
+    environment:
+      HEALTH_PASSWORD: ${HEALTH_PASSWORD:?Run setup}
     volumes:
-      - ./deploy/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./deploy/mosquitto:/mosquitto/config:ro
+      - ./deploy/secrets/ca.crt:/mosquitto/secrets/ca.crt:ro
+      - ./deploy/secrets/server.crt:/mosquitto/secrets/server.crt:ro
+      - ./deploy/secrets/server.key:/mosquitto/secrets/server.key:ro
+      - ./deploy/secrets/passwords:/mosquitto/secrets/passwords:ro
       - mosquitto-data:/mosquitto/data
-
+    healthcheck:
+      test: [CMD-SHELL, 'mosquitto_sub -h localhost -p 8883 --cafile /mosquitto/secrets/ca.crt -u health -P "$$HEALTH_PASSWORD" -t ''$$SYS/broker/version'' -C 1 -W 5']
+      interval: 10s
+      timeout: 6s
+      retries: 6
+    restart: unless-stopped
   influxdb:
     image: influxdb:2.7
-    ports:
-      - "8086:8086"
+    ports: ["127.0.0.1:8086:8086"]
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: admin
-      DOCKER_INFLUXDB_INIT_PASSWORD: slabsense-dev-password
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:?Run setup}
       DOCKER_INFLUXDB_INIT_ORG: slabsense
       DOCKER_INFLUXDB_INIT_BUCKET: slabsense
-      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: slabsense-dev-token
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:?Run setup}
     volumes:
       - influx-data:/var/lib/influxdb2
-
+      - influx-config:/etc/influxdb2
+    healthcheck:
+      test: [CMD, influx, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  writer:
+    build: {context: ., dockerfile: deploy/Dockerfile, target: writer}
+    environment: *writer-env
+    volumes: ["./deploy/secrets/ca.crt:/certs/ca.crt:ro"]
+    depends_on:
+      mosquitto: {condition: service_healthy}
+      influxdb: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "from pathlib import Path; assert Path('/tmp/writer-ready').exists()"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    stop_grace_period: 20s
   grafana:
     image: grafana/grafana:10.4.2
-    ports:
-      - "3000:3000"
+    ports: ["127.0.0.1:3000:3000"]
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: slabsense-dev
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Run setup}
+      INFLUX_TOKEN: ${INFLUX_TOKEN:?Run setup}
     depends_on:
-      - influxdb
+      influxdb: {condition: service_healthy}
     volumes:
       - grafana-data:/var/lib/grafana
-
+      - ./deploy/grafana:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null http://localhost:3000/api/health']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  fixture:
+    profiles: [fixture]
+    build: {context: ., dockerfile: deploy/Dockerfile, target: writer}
+    command: [python, -m, deploy.fixture]
+    environment:
+      <<: *writer-env
+      MQTT_PASSWORD: ${FIXTURE_PASSWORD:?Run setup}
+    volumes: ["./deploy/secrets/ca.crt:/certs/ca.crt:ro"]
+    depends_on:
+      writer: {condition: service_healthy}
+  e2e:
+    profiles: [test]
+    build: {context: ., dockerfile: deploy/Dockerfile, target: writer}
+    command: [python, -m, pytest, -q, tests/e2e/test_fixture_integration.py]
+    environment:
+      <<: *writer-env
+      MQTT_PASSWORD: ${FIXTURE_PASSWORD:?Run setup}
+      RUN_E2E: '1'
+    volumes: ["./deploy/secrets/ca.crt:/certs/ca.crt:ro"]
+    depends_on:
+      writer: {condition: service_healthy}
+  edge:
+    profiles: [edge, multi_house]
+    build: {context: ., dockerfile: deploy/Dockerfile, target: edge}
+    command: [python, -m, edge.service, --metrics-out, /metrics/edge.csv]
+    environment:
+      <<: *mqtt
+      SLABSENSE_MQTT_USERNAME: edge
+      SLABSENSE_MQTT_PASSWORD: ${EDGE_PASSWORD:?Run setup}
+    volumes:
+      - ./deploy/secrets/ca.crt:/certs/ca.crt:ro
+      - edge-metrics:/metrics
+    depends_on:
+      mosquitto: {condition: service_healthy}
+    stop_grace_period: 70s
+  cloud-only:
+    profiles: [cloud_only]
+    build: {context: ., dockerfile: deploy/Dockerfile, target: edge}
+    command: [python, -m, edge.service, --mode, cloud_only, --wan-delay-ms, '50', --metrics-out, /metrics/cloud.csv]
+    environment:
+      <<: *mqtt
+      SLABSENSE_MQTT_USERNAME: edge
+      SLABSENSE_MQTT_PASSWORD: ${EDGE_PASSWORD:?Run setup}
+    volumes:
+      - ./deploy/secrets/ca.crt:/certs/ca.crt:ro
+      - edge-metrics:/metrics
+    depends_on:
+      mosquitto: {condition: service_healthy}
+    stop_grace_period: 70s
+  replayer:
+    profiles: [edge, cloud_only, multi_house]
+    build: {context: ., dockerfile: deploy/Dockerfile, target: edge}
+    entrypoint: [python, -m, replayer.replay]
+    command: [samples/h01_30days.csv, --days, '3', --shift-to, '2026-06-01']
+    environment:
+      <<: *mqtt
+      SLABSENSE_MQTT_USERNAME: replayer
+      SLABSENSE_MQTT_PASSWORD: ${REPLAYER_PASSWORD:?Run setup}
+    volumes: ["./deploy/secrets/ca.crt:/certs/ca.crt:ro"]
+    # Run explicitly after edge logs say 'listening'; avoids losing the first readings.
+    depends_on:
+      mosquitto: {condition: service_healthy}
 volumes:
   mosquitto-data:
   influx-data:
+  influx-config:
   grafana-data:
+  edge-metrics:

@@ -28,3 +28,7 @@ report/*.out
 
 # Written by demos (Member 2)
 results/plug_log.csv
+
+# Member 4 local secrets
+deploy/secrets/
+*.key

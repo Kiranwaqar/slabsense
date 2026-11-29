@@ -1,0 +1,7 @@
+.git
+.env
+deploy/secrets
+**/__pycache__
+.venv
+data
+results
