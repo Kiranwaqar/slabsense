@@ -56,3 +56,7 @@ pytest
 - Work on your own branch (for example `member2/replayer`). Merge into `main` only when `pytest` passes.
 - Commit your own work under your own name from Day 1.
 - Do not commit raw datasets (they are large). Describe how to download them in `data/README.md`.
+
+## Secure Member 4 deployment
+
+The broker now requires TLS on port 8883. Follow [deploy/README.md](deploy/README.md) for first-run setup, fixture and real-model modes, dashboards and tests. Earlier plaintext broker commands require the documented TLS credentials.

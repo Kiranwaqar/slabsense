@@ -1,0 +1,199 @@
+{
+  "uid": "edge-cloud",
+  "title": "SlabSense Edge versus Cloud",
+  "schemaVersion": 39,
+  "version": 2,
+  "tags": [
+    "SlabSense",
+    "recorded experiments"
+  ],
+  "panels": [
+    {
+      "type": "text",
+      "title": "Member 2 recorded experiments",
+      "options": {
+        "mode": "markdown",
+        "content": "Source: `results/edge_vs_cloud.csv` ? **12 recorded runs** ? SHA-256 `ab501c99d5f323312aa8beef9bd76eca80a41b40baf1cf2bf1c251486d38a222`. These are Member 2's existing experiment results, not a new run or live telemetry. Each scenario shows the median across recorded runs; latency uses the median of per-run p50 values, not a pooled packet median. WAN delay is artificially added on one host. Bytes exclude TCP/IP and TLS overhead. The CSV has no timestamps or individual house IDs: these comparisons intentionally ignore the time picker. All original columns are available below. Live MQTT metrics transport remains pending."
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      }
+    },
+    {
+      "title": "Uplink bytes ? median per run",
+      "type": "barchart",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"array\"\narray.from(rows: [\n{mode: \"edge\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 60.702, latency_ms_p50: 35.63, latency_ms_p95: 292.478, latency_ms_max: 429.664, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 30.336, latency_ms_p50: 27.962, latency_ms_p95: 55.268, latency_ms_max: 181.723, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 69.546, latency_ms_p50: 64.72, latency_ms_p95: 96.868, latency_ms_max: 246.714, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 167.457, latency_ms_p50: 164.578, latency_ms_p95: 190.69, latency_ms_max: 285.171, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 26.007, latency_ms_p50: 24.633, latency_ms_p95: 51.674, latency_ms_max: 96.381, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 29.114, latency_ms_p50: 27.087, latency_ms_p95: 54.147, latency_ms_max: 192.244, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 66.266, latency_ms_p50: 64.382, latency_ms_p95: 88.8, latency_ms_max: 146.305, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 168.185, latency_ms_p50: 164.849, latency_ms_p95: 191.758, latency_ms_max: 304.087, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 114.446, latency_ms_p50: 27.797, latency_ms_p95: 882.774, latency_ms_max: 1146.112, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 99.305, latency_ms_p50: 30.737, latency_ms_p95: 587.125, latency_ms_max: 749.225, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 65.792, latency_ms_p50: 63.229, latency_ms_p95: 89.337, latency_ms_max: 193.054, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 173.911, latency_ms_p50: 168.239, latency_ms_p95: 211.307, latency_ms_max: 313.883, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"}\n]) |> group(columns: [\"scenario\"]) |> median(column: \"bytes_sent\", method: \"exact_mean\") |> keep(columns: [\"scenario\", \"bytes_sent\"]) |> group() |> sort(columns: [\"scenario\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "scenario",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Latency ? median of run p50",
+      "type": "barchart",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"array\"\narray.from(rows: [\n{mode: \"edge\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 60.702, latency_ms_p50: 35.63, latency_ms_p95: 292.478, latency_ms_max: 429.664, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 30.336, latency_ms_p50: 27.962, latency_ms_p95: 55.268, latency_ms_max: 181.723, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 69.546, latency_ms_p50: 64.72, latency_ms_p95: 96.868, latency_ms_max: 246.714, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 167.457, latency_ms_p50: 164.578, latency_ms_p95: 190.69, latency_ms_max: 285.171, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 26.007, latency_ms_p50: 24.633, latency_ms_p95: 51.674, latency_ms_max: 96.381, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 29.114, latency_ms_p50: 27.087, latency_ms_p95: 54.147, latency_ms_max: 192.244, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 66.266, latency_ms_p50: 64.382, latency_ms_p95: 88.8, latency_ms_max: 146.305, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 168.185, latency_ms_p50: 164.849, latency_ms_p95: 191.758, latency_ms_max: 304.087, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 114.446, latency_ms_p50: 27.797, latency_ms_p95: 882.774, latency_ms_max: 1146.112, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 99.305, latency_ms_p50: 30.737, latency_ms_p95: 587.125, latency_ms_max: 749.225, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 65.792, latency_ms_p50: 63.229, latency_ms_p95: 89.337, latency_ms_max: 193.054, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 173.911, latency_ms_p50: 168.239, latency_ms_p95: 211.307, latency_ms_max: 313.883, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"}\n]) |> group(columns: [\"scenario\"]) |> median(column: \"latency_ms_p50\", method: \"exact_mean\") |> keep(columns: [\"scenario\", \"latency_ms_p50\"]) |> group() |> sort(columns: [\"scenario\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "scenario",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Cloud messages ? median per run",
+      "type": "barchart",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"array\"\narray.from(rows: [\n{mode: \"edge\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 60.702, latency_ms_p50: 35.63, latency_ms_p95: 292.478, latency_ms_max: 429.664, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 30.336, latency_ms_p50: 27.962, latency_ms_p95: 55.268, latency_ms_max: 181.723, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 69.546, latency_ms_p50: 64.72, latency_ms_p95: 96.868, latency_ms_max: 246.714, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 167.457, latency_ms_p50: 164.578, latency_ms_p95: 190.69, latency_ms_max: 285.171, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 26.007, latency_ms_p50: 24.633, latency_ms_p95: 51.674, latency_ms_max: 96.381, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 29.114, latency_ms_p50: 27.087, latency_ms_p95: 54.147, latency_ms_max: 192.244, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 66.266, latency_ms_p50: 64.382, latency_ms_p95: 88.8, latency_ms_max: 146.305, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 168.185, latency_ms_p50: 164.849, latency_ms_p95: 191.758, latency_ms_max: 304.087, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 114.446, latency_ms_p50: 27.797, latency_ms_p95: 882.774, latency_ms_max: 1146.112, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 99.305, latency_ms_p50: 30.737, latency_ms_p95: 587.125, latency_ms_max: 749.225, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 65.792, latency_ms_p50: 63.229, latency_ms_p95: 89.337, latency_ms_max: 193.054, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 173.911, latency_ms_p50: 168.239, latency_ms_p95: 211.307, latency_ms_max: 313.883, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"}\n]) |> group(columns: [\"scenario\"]) |> median(column: \"uplink_messages\", method: \"exact_mean\") |> keep(columns: [\"scenario\", \"uplink_messages\"]) |> group() |> sort(columns: [\"scenario\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "scenario",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Raw readings leaving home ? median per run",
+      "type": "barchart",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"array\"\narray.from(rows: [\n{mode: \"edge\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 60.702, latency_ms_p50: 35.63, latency_ms_p95: 292.478, latency_ms_max: 429.664, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 30.336, latency_ms_p50: 27.962, latency_ms_p95: 55.268, latency_ms_max: 181.723, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 69.546, latency_ms_p50: 64.72, latency_ms_p95: 96.868, latency_ms_max: 246.714, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 167.457, latency_ms_p50: 164.578, latency_ms_p95: 190.69, latency_ms_max: 285.171, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 26.007, latency_ms_p50: 24.633, latency_ms_p95: 51.674, latency_ms_max: 96.381, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 29.114, latency_ms_p50: 27.087, latency_ms_p95: 54.147, latency_ms_max: 192.244, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 66.266, latency_ms_p50: 64.382, latency_ms_p95: 88.8, latency_ms_max: 146.305, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 168.185, latency_ms_p50: 164.849, latency_ms_p95: 191.758, latency_ms_max: 304.087, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 114.446, latency_ms_p50: 27.797, latency_ms_p95: 882.774, latency_ms_max: 1146.112, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 99.305, latency_ms_p50: 30.737, latency_ms_p95: 587.125, latency_ms_max: 749.225, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 65.792, latency_ms_p50: 63.229, latency_ms_p95: 89.337, latency_ms_max: 193.054, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 173.911, latency_ms_p50: 168.239, latency_ms_p95: 211.307, latency_ms_max: 313.883, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"}\n]) |> group(columns: [\"scenario\"]) |> median(column: \"raw_readings_up\", method: \"exact_mean\") |> keep(columns: [\"scenario\", \"raw_readings_up\"]) |> group() |> sort(columns: [\"scenario\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "scenario",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "All recorded runs ? original CSV columns",
+      "type": "table",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"array\"\narray.from(rows: [\n{mode: \"edge\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 60.702, latency_ms_p50: 35.63, latency_ms_p95: 292.478, latency_ms_max: 429.664, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 30.336, latency_ms_p50: 27.962, latency_ms_p95: 55.268, latency_ms_max: 181.723, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 69.546, latency_ms_p50: 64.72, latency_ms_p95: 96.868, latency_ms_max: 246.714, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 1.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 167.457, latency_ms_p50: 164.578, latency_ms_p95: 190.69, latency_ms_max: 285.171, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 26.007, latency_ms_p50: 24.633, latency_ms_p95: 51.674, latency_ms_max: 96.381, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 29.114, latency_ms_p50: 27.087, latency_ms_p95: 54.147, latency_ms_max: 192.244, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 66.266, latency_ms_p50: 64.382, latency_ms_p95: 88.8, latency_ms_max: 146.305, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 2.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 168.185, latency_ms_p50: 164.849, latency_ms_p95: 191.758, latency_ms_max: 304.087, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"},\n{mode: \"edge\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 96.0, bytes_sent: 15574.0, bytes_per_house_day: 15574.0, raw_readings_up: 0.0, bytes_vs_cloud_only: 0.1255, latency_ms_mean: 114.446, latency_ms_p50: 27.797, latency_ms_p95: 882.774, latency_ms_max: 1146.112, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"edge / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 0.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 99.305, latency_ms_p50: 30.737, latency_ms_p95: 587.125, latency_ms_max: 749.225, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 0 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 50.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 65.792, latency_ms_p50: 63.229, latency_ms_p95: 89.337, latency_ms_max: 193.054, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 50 ms added delay\"},\n{mode: \"cloud_only\", wan_delay_ms: 150.0, run: 3.0, houses: 1.0, simulated_days: 1.0, readings: 1440.0, uplink_messages: 1440.0, bytes_sent: 124126.0, bytes_per_house_day: 124126.0, raw_readings_up: 1440.0, bytes_vs_cloud_only: 1.0, latency_ms_mean: 173.911, latency_ms_p50: 168.239, latency_ms_p95: 211.307, latency_ms_max: 313.883, replay_speed: 3600.0, model: \"cnn.pt\", qos: 1.0, scenario: \"cloud_only / 150 ms added delay\"}\n]) |> drop(columns: [\"scenario\"]) |> sort(columns: [\"run\", \"mode\", \"wan_delay_ms\"])"
+        }
+      ],
+      "options": {
+        "showHeader": true
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 12
+      }
+    }
+  ],
+  "refresh": "",
+  "time": {
+    "from": "2026-06-01T00:00:00Z",
+    "to": "2026-07-01T00:00:00Z"
+  },
+  "templating": {
+    "list": []
+  }
+}

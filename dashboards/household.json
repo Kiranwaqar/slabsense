@@ -1,0 +1,258 @@
+{
+  "uid": "household",
+  "title": "SlabSense Household",
+  "schemaVersion": 39,
+  "version": 1,
+  "tags": [
+    "SlabSense"
+  ],
+  "time": {
+    "from": "2026-06-01T00:00:00Z",
+    "to": "2026-07-01T00:00:00Z"
+  },
+  "panels": [
+    {
+      "title": "Replay dates and data provenance",
+      "type": "text",
+      "options": {
+        "mode": "markdown",
+        "content": "Default range: June 2026 simulated time. Change the time picker for other replays. Fixture mode contains synthetic energy, projection, bill and alert values; these are NOT model or tariff results."
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Window energy summed by appliance",
+      "type": "bargauge",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"slabsense\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"appliance_energy\") |> filter(fn: (r) => r._field == \"kwh\") |> filter(fn: (r) => r.house == \"${house}\") |> sum()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kWh"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 2,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Latest projected month-end vs 200 kWh",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"slabsense\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"projection\") |> filter(fn: (r) => r._field == \"projected_kwh\") |> filter(fn: (r) => r.house == \"${house}\") |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kWh",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 200
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 3,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Latest month-to-date energy",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"slabsense\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"projection\") |> filter(fn: (r) => r._field == \"mtd_kwh\") |> filter(fn: (r) => r.house == \"${house}\") |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kWh"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Latest estimated bill (fixture bill is synthetic)",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"slabsense\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"projection\") |> filter(fn: (r) => r._field == \"est_bill_pkr\") |> filter(fn: (r) => r.house == \"${house}\") |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyPKR"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Projection history",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"slabsense\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"projection\") |> filter(fn: (r) => r._field == \"projected_kwh\" or r._field == \"mtd_kwh\") |> filter(fn: (r) => r.house == \"${house}\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kWh"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 6,
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Alerts",
+      "type": "table",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"slabsense\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"alert\") |> filter(fn: (r) => r._field == \"message\" or r._field == \"top_appliance\" or r._field == \"top_share\") |> filter(fn: (r) => r.house == \"${house}\") |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "title": "Latest crossing date (blank means none)",
+      "type": "table",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "slabsense"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"slabsense\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"projection\") |> filter(fn: (r) => r._field == \"cross_date\") |> filter(fn: (r) => r.house == \"${house}\") |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      }
+    }
+  ],
+  "refresh": "10s",
+  "templating": {
+    "list": [
+      {
+        "name": "house",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "slabsense"
+        },
+        "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"slabsense\", tag: \"house\", start: v.timeRangeStart, stop: v.timeRangeStop)",
+        "refresh": 2,
+        "current": {
+          "text": "h01",
+          "value": "h01"
+        }
+      }
+    ]
+  }
+}

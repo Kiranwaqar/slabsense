@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: SlabSense
+    folder: SlabSense
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
