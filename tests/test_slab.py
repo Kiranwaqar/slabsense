@@ -14,7 +14,7 @@ from slab.offline import run_frame
 from slab.tariff import DEFAULT_TARIFF, Tariff
 
 ROOT = Path(__file__).resolve().parent.parent
-SAMPLE = ROOT / "samples" / "h01_30days_estimated.csv"
+SAMPLE = ROOT / "samples" / "h01_30days.csv"     # the REAL sample house (PRECON), June 2018
 
 
 @pytest.fixture(scope="module")
@@ -193,15 +193,49 @@ def test_messages_follow_the_schemas():
     assert quiet.alert_message("h01") is None
 
 
-# ----- sample house -----
+# ----- what-if and the suggested cut -----
+def test_what_if_less_ac():
+    engine = SlabEngine()
+    p = feed(engine, "2026-06-01T00:00:00Z", 10 * 1440, {"ac": 200, "other": 100})   # 216 kWh pace
+    same = engine.what_if({})
+    assert same["projected_kwh"] == pytest.approx(p.projected_kwh) and same["saving_pkr"] == pytest.approx(0)
+    less = engine.what_if({"ac": -0.5})
+    # 10 days done (72 kWh); 20 days left: AC 96 -> 48 kWh, other 48 kWh
+    assert less["projected_kwh"] == pytest.approx(72 + 48 + 48)
+    assert less["protected"] and less["saving_pkr"] > 0
+    with pytest.raises(ValueError):
+        engine.what_if({"tv": -0.5})
+
+
+def test_cut_needed_brings_the_month_to_200():
+    engine = SlabEngine()
+    p = feed(engine, "2026-06-01T00:00:00Z", 10 * 1440, {"ac": 200, "other": 100})
+    assert p.top_cut_needed == pytest.approx(16 / 96)          # 16 kWh over, 96 kWh of AC still to come
+    assert engine.what_if({"ac": -p.top_cut_needed})["projected_kwh"] == pytest.approx(200)
+    assert "Using the AC 20% less for the rest of the month keeps you under 200 units." in p.alert_message("h01")["message"]
+
+
+def test_blocks_give_the_same_projection_as_minutes():
+    by_minute = feed(SlabEngine(), "2026-06-01T00:00:00Z", 3 * 1440, {"ac": 200, "other": 100})
+    engine = SlabEngine()
+    moment = parse_ts("2026-06-01T00:00:00Z")
+    for i in range(0, 3 * 1440, 15):
+        ts = (moment + timedelta(minutes=i)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        by_block = engine.update(ts, {"ac": 200 * 15 / 60000, "other": 100 * 15 / 60000}, minutes=15)
+    assert by_block.projected_kwh == pytest.approx(by_minute.projected_kwh)
+    assert by_block.cross_date == by_minute.cross_date and by_block.level == by_minute.level
+    assert by_block.load_kw == pytest.approx(0.3)
+
+
+# ----- sample house (real data) -----
 @pytest.mark.skipif(not SAMPLE.exists(), reason="sample file missing")
 def test_sample_house_month():
     frame = pd.read_csv(SAMPLE)
-    _, projections = run_frame(frame, meter_total=True)
+    _, projections = run_frame(frame, source="true", meter_total=True)
     final = projections[-1]
     assert final.mtd_kwh == pytest.approx(frame["aggregate_w"].sum() / 60 / 1000)
     assert final.projected_kwh == pytest.approx(final.mtd_kwh, rel=1e-3)   # month complete, no gaps
-    assert final.top_appliance == "ac"
+    assert final.crossed and final.level == "critical" and not final.protected
     assert len(projections) == 30 * 24 * 4 + 1          # every 15 minutes, plus the last reading (23:59)
     for p in projections[::97]:
         assert errors("projection", p.to_message("h01")) == []

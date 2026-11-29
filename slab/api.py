@@ -23,7 +23,10 @@ How the projection works:
   - level: None, "warn" (projected above 200) or "critical" (cross date within critical_within_days,
     or already crossed). No warning in the first min_days days; a warning clears only when the
     projection drops hysteresis_kwh below 200, so it does not flicker.
+  - top_cut_needed: how much less the top appliance must be used for the rest of the month to end at
+    200 (0.3 = 30% less); the alert text suggests it. what_if() tries any change, e.g. {"ac": -0.3}.
 """
+import math
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 
@@ -78,6 +81,7 @@ class Projection:
     load_kw: float = 0.0                  # load used for the fixed charge
     days_elapsed: float = 0.0             # days since the start of the month
     covered_days: float = 0.0             # days of readings actually received
+    top_cut_needed: float | None = None   # cut of the top appliance's remaining use that keeps the month at 200
     kwh_by_appliance: dict = field(default_factory=dict)
 
     def to_message(self, house):
@@ -106,6 +110,9 @@ class Projection:
             text = f"At this pace you cross 200 units on the {ordinal(int(self.cross_date[8:10]))}. {share}"
         else:
             text = f"You are close to 200 units this month ({self.projected_kwh:.0f} projected). {share}"
+        if not self.crossed and self.top_cut_needed is not None and 0 < self.top_cut_needed <= 0.95:
+            percent = max(5, math.ceil(self.top_cut_needed * 100 / 5) * 5)
+            text += f" Using the {name} {percent}% less for the rest of the month keeps you under 200 units."
         return {
             "ts": self.ts,
             "house": house,
@@ -128,6 +135,7 @@ class SlabEngine:
         self.interval_min = float(interval_min)
         self.history = [float(x) for x in previous_months_kwh]   # completed months, oldest first
         self.last_ts = None
+        self.last_minutes = self.interval_min
         self.ignored = 0
         self._start_month(None)
 
@@ -147,7 +155,7 @@ class SlabEngine:
             self.history.append(self._projected())
 
     # ----- input -----
-    def update(self, ts, kwh_by_appliance, power_w=None, total_kwh=None):
+    def update(self, ts, kwh_by_appliance, power_w=None, total_kwh=None, minutes=None):
         """Add one reading and return the new Projection (or None if ts is not newer than the last one).
 
         kwh_by_appliance: {appliance: kWh in this reading}; for an appliances message, watts / 60 / 1000.
@@ -156,6 +164,8 @@ class SlabEngine:
         total_kwh (optional): the meter's total kWh for this reading. When given, units come from the
             meter and the appliances only give the shares (the appliance estimates do not always add up
             to the meter total).
+        minutes (optional): minutes of readings this update stands for (default interval_min). The backtest
+            uses it to feed 15-minute blocks: ts = block start, minutes = readings in the block.
         """
         moment = parse_ts(ts)
         if self.last_ts is not None and moment <= self.last_ts:
@@ -165,6 +175,7 @@ class SlabEngine:
             self._close_month()
             self._start_month(moment)
         self.last_ts = moment
+        self.last_minutes = minutes = self.interval_min if minutes is None else float(minutes)
 
         for name, value in kwh_by_appliance.items():
             self.kwh[name] = self.kwh.get(name, 0.0) + max(0.0, float(value))
@@ -172,9 +183,9 @@ class SlabEngine:
         if total_kwh is not None:
             self.meter_kwh = (self.meter_kwh or 0.0) + max(0.0, float(total_kwh))
         if power_w is None:
-            power_w = (total_kwh if total_kwh is not None else reading_kwh) * 1000 * 60 / self.interval_min
+            power_w = (total_kwh if total_kwh is not None else reading_kwh) * 1000 * 60 / max(minutes, 1e-9)
         self.peak_w = max(self.peak_w, float(power_w))
-        self.covered_min += self.interval_min
+        self.covered_min += minutes
 
         mtd = self._mtd()
         if self.crossed_on is None and mtd > self.tariff.limit:
@@ -185,12 +196,48 @@ class SlabEngine:
     def _mtd(self):
         return self.meter_kwh if self.meter_kwh is not None else sum(self.kwh.values())
 
+    def _remaining_min(self):
+        """Minutes of the month with no reading yet (the future, plus any missed minutes)."""
+        minutes_in_month = (self.month_end - self.month_start).total_seconds() / 60
+        return max(0.0, minutes_in_month - self.covered_min)
+
     def _projected(self):
         if self.covered_min <= 0:
             return 0.0
-        minutes_in_month = (self.month_end - self.month_start).total_seconds() / 60
         mtd = self._mtd()
-        return mtd + mtd / self.covered_min * max(0.0, minutes_in_month - self.covered_min)
+        return mtd + mtd / self.covered_min * self._remaining_min()
+
+    def _future_kwh_by_appliance(self):
+        """kWh each appliance is expected to add in the minutes not yet received, at its rate so far.
+        When units come from the meter, the appliance amounts are scaled so they add up to the meter total."""
+        total = sum(self.kwh.values())
+        if self.covered_min <= 0 or total <= 0:
+            return {}
+        scale = self._mtd() / total
+        factor = scale / self.covered_min * self._remaining_min()
+        return {name: kwh * factor for name, kwh in self.kwh.items()}
+
+    def what_if(self, changes):
+        """What if some appliances are used more or less for the rest of the month?
+
+        changes: {appliance: fraction}, e.g. {"ac": -0.3} = the AC uses 30% less from now on.
+        Returns a dict with the new projected_kwh, margin_kwh, protected, est_bill_pkr and the
+        saving_pkr compared with no change. Uses the same rules as projection().
+        """
+        if self.last_ts is None:
+            raise ValueError("no reading yet")
+        unknown = set(changes) - set(self.kwh)
+        if unknown:
+            raise ValueError(f"unknown appliance(s): {sorted(unknown)}")
+        limit, load_kw = self.tariff.limit, self.peak_w / 1000.0
+        mtd, base = self._mtd(), self._projected()
+        future = self._future_kwh_by_appliance()
+        projected = mtd + sum(kwh * max(0.0, 1.0 + changes.get(name, 0.0)) for name, kwh in future.items())
+        protected = self.protected_at_start and projected <= limit
+        base_bill = self.tariff.bill(base, self.protected_at_start and base <= limit, load_kw)
+        bill = self.tariff.bill(projected, protected, load_kw)
+        return {"projected_kwh": projected, "margin_kwh": limit - projected, "protected": protected,
+                "est_bill_pkr": bill, "saving_pkr": base_bill - bill}
 
     def projection(self):
         """The Projection at the last reading."""
@@ -199,7 +246,7 @@ class SlabEngine:
         limit = self.tariff.limit
         mtd = self._mtd()
         projected = self._projected()
-        reading_end = self.last_ts + timedelta(minutes=self.interval_min)
+        reading_end = self.last_ts + timedelta(minutes=self.last_minutes)
 
         if self.crossed_on is not None:
             cross = self.crossed_on
@@ -223,6 +270,11 @@ class SlabEngine:
         load_kw = self.peak_w / 1000.0
         bill = self.tariff.bill(projected, protected, load_kw)
 
+        cut = None
+        top_future = self._future_kwh_by_appliance().get(top, 0.0)
+        if projected > limit and mtd <= limit and top_future > 0:
+            cut = (projected - limit) / top_future
+
         days_elapsed = (reading_end - self.month_start).total_seconds() / 86400
         self.level = self._next_level(mtd, projected, cross, days_elapsed)
         return Projection(
@@ -230,6 +282,7 @@ class SlabEngine:
             cross_date=cross.isoformat() if cross else None, top_appliance=top, top_share=share,
             est_bill_pkr=bill, level=self.level, crossed=mtd > limit, protected=protected, load_kw=load_kw,
             days_elapsed=days_elapsed, covered_days=self.covered_min / 1440, kwh_by_appliance=dict(self.kwh),
+            top_cut_needed=cut,
         )
 
     def _next_level(self, mtd, projected, cross, days_elapsed):

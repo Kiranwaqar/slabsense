@@ -3,6 +3,7 @@
     python -m slab.offline samples/h01_30days_estimated.csv                 # model estimates (as from the edge)
     python -m slab.offline samples/h01_30days_estimated.csv --source true    # the metered appliance channels
     python -m slab.offline samples/h01_30days_estimated.csv --meter-total    # units from aggregate_w
+    python -m slab.offline samples/h01_30days.csv --source true --meter-total --what-if ac=-30 --at 2018-06-10
 
 Prints one line per day (the projection at the end of each day) and the month-end result.
 
@@ -76,11 +77,16 @@ def main(argv=None):
     parser.add_argument("--source", choices=sorted(SOURCES), default="est")
     parser.add_argument("--meter-total", action="store_true", help="take units and peak power from aggregate_w")
     parser.add_argument("--tariff", default=str(DEFAULT_TARIFF))
+    parser.add_argument("--what-if", nargs="*", default=[], metavar="APPLIANCE=PERCENT",
+                        help="e.g. ac=-30: the AC uses 30%% less for the rest of the month (from --at)")
+    parser.add_argument("--at", default=None, help="stop at the end of this date (YYYY-MM-DD) for --what-if")
     args = parser.parse_args(argv)
 
     frame = pd.read_csv(args.csv)
+    if args.at:
+        frame = frame[frame["ts"].astype(str).str[:10] <= args.at]
     house = str(frame["house"].iloc[0]) if "house" in frame else "h01"
-    _, projections = run_frame(frame, source=args.source, meter_total=args.meter_total, tariff=args.tariff)
+    engine, projections = run_frame(frame, source=args.source, meter_total=args.meter_total, tariff=args.tariff)
     print(f"{house}: source={args.source}, units from {'meter (aggregate_w)' if args.meter_total else 'appliance sum'}")
     print(f"{'end of day':<12}{'mtd kWh':>9}{'projected':>11}{'margin':>9}  {'cross date':<11}{'top':<11}"
           f"{'share':>6}{'bill PKR':>10}  level")
@@ -91,9 +97,21 @@ def main(argv=None):
         print(f"{day:<12}{p.mtd_kwh:>9.1f}{p.projected_kwh:>11.1f}{p.margin_kwh:>9.1f}  {str(p.cross_date):<11}"
               f"{p.top_appliance:<11}{p.top_share:>6.2f}{p.est_bill_pkr:>10.0f}  {p.level or '-'}")
     final = projections[-1]
-    print(f"\nmonth end: {final.mtd_kwh:.1f} kWh, peak load {final.load_kw:.2f} kW, "
-          f"{'protected' if final.protected else 'non-protected'}, bill {final.est_bill_pkr:.0f} PKR (no taxes)")
+    print(f"\nat {final.ts}: {final.mtd_kwh:.1f} kWh so far, {final.projected_kwh:.1f} projected, "
+          f"peak load {final.load_kw:.2f} kW, "
+          f"{'protected' if final.protected else 'non-protected'}, projected bill {final.est_bill_pkr:.0f} PKR (no taxes)")
     print("per appliance kWh:", {k: round(v, 1) for k, v in final.kwh_by_appliance.items()})
+    if final.top_cut_needed is not None:
+        print(f"to stay at 200: use the {final.top_appliance} {final.top_cut_needed:.0%} less for the rest of the month")
+    if args.what_if:
+        changes = {}
+        for item in args.what_if:
+            name, _, percent = item.partition("=")
+            changes[name] = float(percent) / 100
+        result = engine.what_if(changes)
+        print(f"what if {changes}: {result['projected_kwh']:.1f} kWh, "
+              f"{'protected' if result['protected'] else 'non-protected'}, bill {result['est_bill_pkr']:.0f} PKR, "
+              f"saving {result['saving_pkr']:.0f} PKR")
     return 0
 
 
