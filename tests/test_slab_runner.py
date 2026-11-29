@@ -99,6 +99,30 @@ def test_restore_when_a_new_month_starts():
     assert commands[1]["ts"].startswith("2026-07-01")
 
 
+def test_the_fridge_is_never_limited():
+    service, sent = make()
+    run(service, 30 * 1440, {"fridge": 300.0, "ac": 50.0, "other": 50.0}, step=30)
+    p = service.houses["h01"].last
+    assert p.top_appliance == "fridge"
+    assert [(c["appliance"], c["action"]) for c in of_kind(sent, "command")] == [("ac", "limit")]
+
+
+def test_no_limit_when_nothing_can_be_limited():
+    service, sent = make()
+    run(service, 30 * 1440, {"fridge": 350.0, "other": 50.0}, step=30)
+    assert of_kind(sent, "alert") and not of_kind(sent, "command")
+
+
+def test_meter_readings_wait_for_a_slow_edge():
+    service, sent = make()
+    for m in range(3000):                                    # the replayer runs far ahead of the edge
+        service.handle(*aggregate(m, 600.0))
+    for m in range(3000):
+        service.handle(*appliances(m, {"ac": 1000.0, "other": 200.0}))
+    assert service.houses["h01"].meter_minutes == 3000
+    assert service.houses["h01"].last.mtd_kwh == pytest.approx(3000 * 0.6 / 60)
+
+
 def test_no_commands_option():
     service, sent = make(commands=False)
     run(service, 30 * 1440, {"ac": 300.0, "other": 100.0}, step=30)

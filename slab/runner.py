@@ -10,8 +10,10 @@ Topics (docs/contracts.md):
          slabsense/+/aggregate    meter total, one per minute (only with --units auto, the default)
     out  slabsense/{house}/projection   every --window-min simulated minutes
          slabsense/{house}/alert        only when the warning level changes to warn or critical
-         slabsense/{house}/command      limit the top appliance when the level becomes critical (--limit-at),
-                                        restore it when the warning clears or a new month starts
+         slabsense/{house}/command      limit an appliance when the level becomes critical (--limit-at),
+                                        restore it when the warning clears or a new month starts. Only
+                                        appliances in --limitable (default ac, water_pump) are limited,
+                                        the one with the most energy this month; never the fridge.
 
 Rules:
   - Time comes only from the message `ts`, never from the computer's clock.
@@ -90,8 +92,12 @@ class HouseState:
 class SlabService:
     """The slab service without MQTT: handle(topic, payload) returns the messages to publish."""
 
+    # The edge can lag far behind the meter (a fast replay sends a month in seconds), so meter readings wait
+    # up to a month for their appliances message.
+    AGGREGATE_KEEP_MIN = 31 * 1440
+
     def __init__(self, tariff=DEFAULT_TARIFF, window_min=15, units="auto", commands=True, limit_at="critical",
-                 publish=None, log=None):
+                 limitable=("ac", "water_pump"), publish=None, log=None):
         if units not in ("auto", "appliances"):
             raise ValueError("units must be auto or appliances")
         if limit_at not in ("warn", "critical"):
@@ -101,6 +107,7 @@ class SlabService:
         self.units = units
         self.commands = commands
         self.limit_at = limit_at
+        self.limitable = tuple(limitable)
         self.publish = publish
         self.log = log or (lambda s: print(s, file=sys.stderr, flush=True))
         self.houses = {}
@@ -126,9 +133,10 @@ class SlabService:
             self.log(f"[slab] new house {house}")
         if kind == "aggregate":
             if self.units == "auto":
-                state.aggregate[to_minute(message["ts"])] = float(message["p_w"])
-                if len(state.aggregate) > 240:   # never matched (appliances missing): forget the oldest
-                    del state.aggregate[min(state.aggregate)]
+                minute = to_minute(message["ts"])
+                state.aggregate[minute] = float(message["p_w"])
+                if len(state.aggregate) > self.AGGREGATE_KEEP_MIN:   # appliances never came: forget the oldest
+                    del state.aggregate[next(iter(state.aggregate))]   # dicts keep arrival (= time) order
             return []
         return self._appliances(house, state, message)
 
@@ -150,8 +158,8 @@ class SlabService:
 
         kwh = {name: watts / 60 / 1000 for name, watts in message["watts"].items()}
         meter_w = state.aggregate.pop(minute, None)
-        for old in [m for m in state.aggregate if m < minute]:
-            del state.aggregate[old]
+        while state.aggregate and next(iter(state.aggregate)) < minute:   # appliances message never came
+            del state.aggregate[next(iter(state.aggregate))]
         if meter_w is not None:
             power_w, total_kwh = meter_w, meter_w / 60 / 1000
             state.meter_minutes += 1
@@ -200,16 +208,18 @@ class SlabService:
         if not self.commands:
             return []
         rank = {None: 0, "warn": 1, "critical": 2}
-        if rank[p.level] >= rank[self.limit_at] and state.limited is None and p.top_appliance != "other":
+        candidates = {name: kwh for name, kwh in p.kwh_by_appliance.items() if name in self.limitable and kwh > 0}
+        if rank[p.level] >= rank[self.limit_at] and state.limited is None and candidates:
+            appliance = max(candidates, key=lambda name: (candidates[name], name))
             if p.crossed and p.cross_date:
                 reason = f"crossed 200 units on {nice_date(p.cross_date)}"
             elif p.cross_date:
                 reason = f"projected to cross 200 units on {nice_date(p.cross_date)}"
             else:
                 reason = f"projected {p.projected_kwh:.0f} units this month"
-            state.limited = p.top_appliance
+            state.limited = appliance
             state.commands += 1
-            return self._send(house, "command", {"ts": ts, "house": house, "appliance": p.top_appliance,
+            return self._send(house, "command", {"ts": ts, "house": house, "appliance": appliance,
                                                   "action": "limit", "reason": reason})
         if p.level is None and state.limited is not None:
             appliance, state.limited = state.limited, None
@@ -266,7 +276,9 @@ def build_parser():
                         help="auto: units from the meter (aggregate) when available; appliances: sum of the estimates")
     parser.add_argument("--no-commands", action="store_true", help="do not send smart-plug commands")
     parser.add_argument("--limit-at", choices=["warn", "critical"], default="critical",
-                        help="warning level at which the top appliance is limited")
+                        help="warning level at which an appliance is limited")
+    parser.add_argument("--limitable", nargs="+", default=["ac", "water_pump"],
+                        help="appliances the smart plug may limit (the one with most energy is chosen)")
     parser.add_argument("--qos", type=int, choices=[0, 1], default=1)
     parser.add_argument("--session-expiry-s", type=int, default=3600,
                         help="broker keeps messages this long while the service is down (0 = off)")
@@ -283,7 +295,7 @@ def main(argv=None):
 
     args = build_parser().parse_args(argv)
     service = SlabService(args.tariff, window_min=args.window_min, units=args.units,
-                          commands=not args.no_commands, limit_at=args.limit_at)
+                          commands=not args.no_commands, limit_at=args.limit_at, limitable=args.limitable)
     if args.state_file and Path(args.state_file).exists():
         service.load(args.state_file)
         print(f"[slab] loaded {len(service.houses)} houses from {args.state_file}", file=sys.stderr)
