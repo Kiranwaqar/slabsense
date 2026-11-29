@@ -247,3 +247,18 @@ def test_sample_house_month():
     assert len(projections) == 30 * 24 * 4 + 1          # every 15 minutes, plus the last reading (23:59)
     for p in projections[::97]:
         assert errors("projection", p.to_message("h01")) == []
+
+
+ESTIMATED = ROOT / "samples" / "h01_30days_estimated.csv"   # the same real house plus the model's estimates
+
+
+@pytest.mark.skipif(not ESTIMATED.exists(), reason="estimated sample missing")
+def test_model_estimates_over_count_so_units_come_from_the_meter():
+    frame = pd.read_csv(ESTIMATED)
+    meter = frame["aggregate_w"].sum() / 60000
+    _, from_estimates = run_frame(frame, source="est")
+    _, from_meter = run_frame(frame, source="est", meter_total=True)
+    over = from_estimates[-1].mtd_kwh / meter - 1
+    assert 0.03 < over < 0.10                                   # the estimates add up to about 6% too much
+    assert from_meter[-1].mtd_kwh == pytest.approx(meter)       # the meter total gives the true month
+    assert from_meter[-1].crossed and from_meter[-1].cross_date == "2018-06-19"
