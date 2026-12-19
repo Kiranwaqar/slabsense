@@ -59,4 +59,4 @@ pytest
 
 ## Secure Member 4 deployment
 
-The broker now requires TLS on port 8883. Follow [deploy/README.md](deploy/README.md) for first-run setup, fixture and real-model modes, dashboards and tests. Earlier plaintext broker commands require the documented TLS credentials.
+The broker requires TLS on port 8883. Follow [deploy/README.md](deploy/README.md) for first-run setup and the real-data demonstration using the CNN, slab engine, and Grafana web dashboard. Earlier plaintext broker commands require the documented TLS credentials.
