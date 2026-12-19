@@ -15,5 +15,3 @@ python data/build_appliance_map.py --precon <precon houses> --rewdp <rewdp folde
 python samples/make_real_sample.py --precon <precon houses>
 python models/export_estimates.py --input samples/h01_30days.csv --model models/cnn.pt --out samples/h01_30days_estimated.csv
 ```
-
-`make_synthetic_sample.py` makes a made-up placeholder with the same columns. Use it only if the real file is missing. Never use it for evaluation or show it in the report as real data.
