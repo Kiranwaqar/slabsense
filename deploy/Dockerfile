@@ -6,6 +6,11 @@ COPY deploy /app/deploy
 COPY schemas /app/schemas
 COPY tests/e2e /app/tests/e2e
 CMD ["python", "-m", "deploy.writer"]
+FROM writer AS slab
+RUN pip install --no-cache-dir pyyaml
+COPY edge /app/edge
+COPY slab /app/slab
+CMD ["python", "-m", "slab.runner"]
 FROM writer AS edge
 RUN pip install --no-cache-dir numpy pandas pyyaml && pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 COPY edge /app/edge

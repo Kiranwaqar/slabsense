@@ -2,12 +2,11 @@
 
 Run from the repository root. Requires Docker Desktop with Linux containers and Python 3.
 
-## First run and fixture demo
+## First run
 
 ```powershell
 python deploy/setup.py
 docker compose up -d --build --wait
-docker compose --profile fixture run --rm fixture
 ```
 
 If certificate setup was interrupted before server.crt was created, resume with
@@ -23,6 +22,8 @@ Influx: http://localhost:8086 (admin; INFLUX_PASSWORD). Open the SlabSense folde
 Default dashboard dates are June 2026, not the current day. Data at June 4 00:00
 closes the final window of the three-day fixture. Fixture bill/projection/alert values
 are deliberately synthetic, not model accuracy or tariff evidence.
+
+The optional fixture can be run with `docker compose --profile fixture run --rm fixture`.
 
 ```powershell
 # Two synthetic houses
@@ -43,7 +44,39 @@ them. If upgrading an earlier insecure local stack, keep its actual Influx token
 .env or perform a deliberate database migration. The stack binds published ports to
 loopback. Influx/Grafana HTTP are local development endpoints, not public hosting.
 
-## Member 2 real-model modes (Member 3 not yet connected)
+## Real-data demonstration
+
+Grafana is the project's web interface. This demo runs real PRECON household
+readings through Member 1's trained CNN, Member 2's edge service, and Member 3's
+slab engine. The meter is simulated by replay, appliance values are model estimates,
+and the forecast and bill are estimates, not an actual utility bill. See
+`slab/README.md` for assumptions and limitations.
+
+After first-run setup and starting the base services, run:
+
+```powershell
+docker compose --profile edge up -d --build slab edge
+docker compose logs -f slab edge
+# In another terminal, once both services say listening:
+docker compose --profile edge run --rm replayer samples/h01_30days.csv --days 3 --shift-to 2026-07-01
+```
+
+Open http://localhost:3000, sign in with `admin` and the `GRAFANA_PASSWORD` in
+`.env`, and open the SlabSense household dashboard. Select house `h01` and set an
+absolute time range from 2026-07-01 00:00 to 2026-07-04 00:15 (UTC). The July
+timestamps are shifted from June 2018 and keep the demo separate from the June
+2026 fixture. A three-day replay takes about 72 seconds at the default speed; allow
+time for the model and writer to catch up. Alerts depend on the actual data and
+the engine's warning rules, so an empty alert panel is possible. For a longer demo,
+change `--days 3` to a number up to 30 and extend the time range.
+
+Use a fresh replay month when rerunning, after restarting both edge and slab. Influx
+points persist, so replays into a previously used range can mix with older results.
+Normal services publish a window when the next window starts; the final partial
+window may not appear until another reading arrives. Their state is in memory, so
+do not restart them during a replay.
+
+## Other real-model modes
 
 Choose exactly one processing mode. Start only the named services, wait for the
 edge log to say **listening**, and then start the replayer. This matters because the
@@ -83,8 +116,8 @@ No anonymous/plaintext listener remains. Writer reads only cloud topics; fixture
 write only h01/h02/h998; replayer writes only h01/h02 aggregate; edge and slab have
 role-scoped topics across houses. This is a trusted multi-house course gateway, not
 per-tenant isolation. Add explicit house ACLs/accounts before deploying to independent homes.
-Slab/plug credentials are generated for future integration, but no nonexistent service
-is wired. Member 2's comparison script combines replayer and edge roles under one
+The slab service is wired above; plug credentials are available for the optional
+virtual plug, which is not started by this demo. Member 2's comparison script combines replayer and edge roles under one
 credential and is not directly supported by these least-privilege role accounts.
 
 ## Writer semantics and unresolved contracts
@@ -114,9 +147,9 @@ transport/schema exists, so live metrics remain unavailable. The comparison dash
 results/edge_vs_cloud.csv experiments, including all original columns. Regenerate it with
 `python -m deploy.build_metrics_dashboard` when the CSV changes; Grafana reloads the JSON.
 It groups by mode and added WAN delay and shows medians across runs, without inventing
-timestamps or individual house IDs. The time picker does not filter recorded experiments. Member 3 has no service/API implementation in this checkout.
-Real model summary integration is available, but real forecasts, bills and alerts need
-Member 3. Fixtures cannot establish forecasting/tariff correctness.
+timestamps or individual house IDs. The time picker does not filter recorded experiments.
+Fixtures cannot establish forecasting or tariff correctness; the real-data demo uses
+Member 3's engine.
 
 ## Troubleshooting
 

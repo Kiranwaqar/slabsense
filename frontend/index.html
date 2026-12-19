@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2c">
+  <meta name="description" content="SlabSense helps households understand electricity use and anticipate their monthly usage.">
+  <title>SlabSense — Make every unit count</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="SlabSense home"><span class="brand-icon">ϟ</span>slab<span>sense</span><span class="brand-period">.</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu <span>☰</span></button>
+      <div class="nav-links" id="nav-links"><a href="#why">Why SlabSense</a><a href="#dashboard">Dashboard</a><a href="#how">How it works</a><a class="nav-button" href="#dashboard">Explore the demo</a></div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grid wrap">
+        <div class="hero-copy">
+          <div class="eyebrow light"><span></span> A LITTLE MORE CLARITY, EVERY DAY</div>
+          <h1>Better energy<br>starts with <em>knowing.</em></h1>
+          <p>Understand where your electricity goes, see where it’s headed, and feel more in control of every unit.</p>
+          <div class="hero-actions"><a class="button button-lime" href="#dashboard">Explore the dashboard <span>↗</span></a><a class="text-link" href="#how"><span class="play">▶</span> See how it works</a></div>
+          <div class="hero-note"><span class="note-icon">✳</span><div><strong>A clearer picture of your power</strong><small>Built for everyday energy awareness.</small></div></div>
+        </div>
+        <div class="hero-visual" aria-label="Illustration of a connected home and energy dashboard">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="visual-label"><span class="pulse"></span> YOUR HOME, IN PERSPECTIVE</div>
+          <div class="home-art"><div class="sun"></div><div class="roof"></div><div class="house"><div class="house-window"><i></i><i></i><i></i><i></i></div><div class="door"></div><div class="house-side"></div></div><div class="ground"></div><div class="tree tree-one"></div><div class="tree tree-two"></div></div>
+          <div class="floating-card floating-top"><span class="floating-icon">ϟ</span><div><small>ENERGY AWARENESS</small><strong>More insight, less guesswork</strong></div></div>
+          <div class="floating-card floating-bottom"><div class="mini-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><small>YOUR USAGE</small><strong>See the bigger picture</strong></div></div>
+          <div class="visual-caption">A smarter way to understand home energy <span>✳</span></div>
+        </div>
+      </div>
+      <div class="hero-bottom wrap"><span>MADE FOR A MORE AWARE HOME</span><span class="hero-bottom-right">LESS GUESSING. MORE KNOWING.</span></div>
+    </section>
+
+    <section class="intro section wrap" id="why">
+      <div><div class="eyebrow"><span></span> ENERGY, MADE UNDERSTANDABLE</div><h2>Small insights.<br><em>Smarter choices.</em></h2></div>
+      <div class="intro-copy"><p>Electricity bills tell you what you used. SlabSense helps you understand the story behind the number.</p><a class="inline-link" href="#how">Get to know SlabSense <span>↗</span></a></div>
+    </section>
+    <section class="benefits wrap" aria-label="Benefits">
+      <article><span class="benefit-icon">◫</span><h3>See the whole picture</h3><p>Bring your household usage and appliance estimates together in one clear view.</p></article>
+      <article><span class="benefit-icon">⌁</span><h3>Look ahead with confidence</h3><p>See a month-end projection based on your usage so far.</p></article>
+      <article><span class="benefit-icon">✳</span><h3>Make informed changes</h3><p>Understand which appliances may be contributing most to your usage.</p></article>
+    </section>
+
+    <section class="dashboard-section section" id="dashboard">
+      <div class="wrap"><div class="section-heading"><div><div class="eyebrow"><span></span> A CLEARER VIEW OF HOME</div><h2>Your energy,<br><em>all in one place.</em></h2></div><p>From your monthly progress to the appliances behind it, see the information that helps you make a decision.</p></div>
+        <div class="dashboard-shell">
+          <aside class="dashboard-sidebar"><div class="dash-brand"><span>ϟ</span> slabsense<span class="brand-period">.</span></div><div class="sidebar-label">YOUR SPACE</div><div class="side-link selected">◫ &nbsp; Overview</div><div class="side-link">⌁ &nbsp; Insights</div><div class="side-link">♧ &nbsp; Notifications</div><div class="side-bottom"><span>✳</span><p>A little awareness goes a long way.</p></div></aside>
+          <div class="dashboard-main">
+            <div class="dash-top"><div><div class="dash-kicker">HOUSEHOLD OVERVIEW</div><h3>Welcome home.</h3><p>Here’s a snapshot of your electricity use.</p></div><span class="demo-pill" id="data-status" role="status">CONNECTING</span></div>
+            <div class="demo-controls"><span id="reading-time">Waiting for readings…</span><button class="refresh-button" id="refresh" type="button">Refresh data</button></div>
+            <div class="stat-grid"><article class="stat-card"><span>USAGE THIS MONTH</span><div><strong id="usage">—</strong><b>kWh</b></div><p>of 200 kWh reference</p><div class="progress"><span id="progress" style="width:0"></span></div></article><article class="stat-card"><span>PROJECTED MONTH-END</span><div><strong id="projected">—</strong><b>kWh</b></div><p id="projection-note">Waiting for projection</p><p id="bill">Estimated bill: —</p></article></div>
+            <div class="dash-lower"><article class="appliance-card"><div class="card-heading"><div><h4>Where energy goes</h4><p>Estimated appliance energy this month</p></div></div><div id="appliances"><p class="empty-message">Waiting for appliance estimates.</p></div></article><article class="alert-card" id="alert-card"><div class="alert-symbol">!</div><span>LAST RECORDED ALERT</span><h4 id="alert-title">No alert available yet.</h4><p id="alert-text">Alerts appear here when the slab engine publishes them.</p><div class="alert-foot" id="alert-time">Alerts are historical events, not necessarily the current warning state.</div></article></div>
+            <p class="dash-disclaimer" id="data-note">Waiting for data. Appliance values and forecasts are estimates.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how section wrap" id="how"><div class="section-heading"><div><div class="eyebrow"><span></span> SIMPLE BY DESIGN</div><h2>From readings to<br><em>real understanding.</em></h2></div><p>Three steps bring the bigger picture of your electricity use into focus.</p></div><div class="steps"><article><div class="step-art meter-art"><div class="meter"><span>ϟ</span><div class="meter-screen">kWh <b>↗</b></div><i></i></div></div><div class="step-number">01 / READ</div><h3>Start with your meter</h3><p>Household electricity readings provide the starting point. Our demo replays real historical readings.</p></article><article><div class="step-art analysis-art"><div class="analysis-box"><span>USAGE PATTERN</span><div class="wave">⌁</div><div class="analysis-lines"><i></i><i></i><i></i></div></div></div><div class="step-number">02 / UNDERSTAND</div><h3>Turn data into insight</h3><p>The model estimates appliance usage, while the slab engine projects your month-end units.</p></article><article><div class="step-art action-art"><div class="action-box"><span>✳</span><div><b>You're in the know</b><small>Insights for your home</small></div></div></div><div class="step-number">03 / ACT</div><h3>Make your next move</h3><p>Review your dashboard and warnings to make choices that work for your household.</p></article></div></section>
+
+    <section class="closing"><div class="wrap closing-inner"><div><div class="eyebrow light"><span></span> A BRIGHTER WAY TO BEGIN</div><h2>Make every<br><em>unit count.</em></h2><p>Better decisions start with a little more understanding. Explore what SlabSense can show you.</p><a class="button button-lime" href="#dashboard">Explore the demo <span>↗</span></a></div><div class="closing-graphic"><div class="closing-ring"><span>ϟ</span></div><div class="closing-caption">A LITTLE MORE AWARE.<br>A LOT MORE IN CONTROL.</div></div></div></section>
+  </main>
+  <footer class="footer"><div class="wrap footer-main"><div><a class="brand" href="#top"><span class="brand-icon">ϟ</span>slab<span>sense</span><span class="brand-period">.</span></a><p>A clearer view of the energy that powers your home.</p></div><div class="footer-links"><a href="#why">Why SlabSense</a><a href="#dashboard">Dashboard</a><a href="#how">How it works</a></div></div><div class="wrap footer-bottom"><span>© 2026 SlabSense · An IoT course project</span><span>Thoughtful energy starts at home.</span></div></footer>
+</body>
+</html>

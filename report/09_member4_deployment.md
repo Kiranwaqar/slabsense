@@ -41,7 +41,8 @@ synthetic 15-minute windows over three days: 864 appliance points, 288 projectio
 points and one labelled alert. Expected energy is 43.2 kWh. These are fixture expectations,
 not measured model/tariff outcomes. Execution results are recorded in deploy/CHECKS.md.
 Member 2's CSV metrics and existing report remain attributed to Member 2. Member 3's
-missing engine blocks a real full-system forecast/alert test. Broker queue/session
+engine is now connected in Compose; the real full-system forecast/alert path still
+requires a live integration run for verification. Broker queue/session
 limits, upstream replay state and lack of per-tenant isolation remain limitations.
 
 ## Contribution and conclusion
