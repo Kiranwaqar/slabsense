@@ -32,3 +32,6 @@ results/plug_log.csv
 # Member 4 local secrets
 deploy/secrets/
 *.key
+
+# Report drafts are kept locally, not on GitHub
+report/
