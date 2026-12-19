@@ -1,62 +1,76 @@
 # SlabSense
 
-An edge-based IoT system that shows which appliance pushes a household's electricity bill over Pakistan's 200-unit limit. Course project for CS-335 Internet of Things (no hardware).
-
-Real household readings are replayed over MQTT as a simulated smart meter. An edge service splits the total power into per-appliance power (NILM), keeps running kWh totals, and a slab engine predicts the month-end units and warns before the 200-unit line is crossed. Only summaries reach the cloud (InfluxDB), where Grafana shows the dashboard.
+An edge-based IoT system that warns a Pakistani household **before** its monthly electricity use crosses the 200-unit slab, and shows which appliance is responsible. Course project for CS-335 Internet of Things. No physical hardware was used: real recorded meter data is replayed as a simulated smart meter.
 
 ```
-Replayer -> MQTT broker -> Edge service (NILM) -> Slab engine -> InfluxDB -> Grafana
+Replayer -> MQTT broker (TLS) -> Edge service (CNN / NILM) -> Slab engine -> Cloud writer -> InfluxDB -> Grafana + web frontend
 ```
 
-## Who builds what
+## What the system does
 
-| Member | Folder(s) | Builds |
+1. **Replayer** plays real 1-minute whole-house readings (PRECON / REWDP, LUMS) over MQTT, one message per simulated minute.
+2. **Edge service** runs a trained CNN that splits total power into `ac`, `fridge`, `water_pump` and `other` (NILM), and sends only 15-minute energy summaries onward.
+3. **Slab engine** keeps month-to-date units, projects the month-end total and bill (NEPRA tariff S.R.O. 279(I)/2026), and publishes an alert and an optional smart-plug command before 200 units is crossed.
+4. **Cloud writer** validates every message against `schemas/` and stores it in InfluxDB.
+5. **Grafana** (3 dashboards) and the **web frontend** show appliance energy, projection, bill and alerts.
+
+## Results
+
+| Area | Result | Source |
 | --- | --- | --- |
-| Member 1 | `data/`, `nilm/`, `models/` | Datasets, preprocessing, NILM model, accuracy results |
-| Member 2 | `replayer/`, `edge/` | Meter replay, edge service, edge-vs-cloud measurements |
-| Member 3 | `slab/` | Tariff rules, month-end projection, warnings, what-if |
-| Member 4 | `deploy/`, `dashboards/`, `schemas/`, `tests/e2e/` | Broker security, database, dashboard, tests, one-command demo, report assembly |
+| NILM model (16 unseen test homes) | Fridge F1 0.91 (simple baselines 0.64 to 0.82); AC about equal to baselines; pump mixed | `results/nilm_test_summary.csv` |
+| Early warning (1,119 house-months, 101 homes) | 905 of 909 crossings warned in advance (99.6%); median 21.6 days of warning for homes ending near 200 units; 5.8% false alarms | `results/slab_backtest*.csv` |
+| Forecast accuracy | Within 10% of the real month-end for 36% of months at day 5, 73% at day 20 | slab backtest |
+| Edge vs cloud | 87% less data sent to the cloud; edge latency about 30 ms vs 64 to 166 ms cloud-only with network delay | `results/edge_vs_cloud.csv` |
 
-Everyone writes the report sections for their own part in `report/`.
+Known limitations: simulated meter, incomplete AC labels in some homes, local-only deployment, and about 1 in 5 false alarms for homes that end the month between 150 and 300 units.
 
-## Quick start (first time)
+## Run the demo
 
-1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and Git.
-2. Clone this repo and open a terminal in its folder.
-3. Start the base services:
+Requires Docker Desktop. Run from the repository root.
 
-   ```
-   docker compose up -d
-   ```
+```powershell
+python deploy/setup.py                                   # first time only: creates .env, passwords and TLS certificates
+docker compose --profile frontend --profile edge up -d --build
+docker compose --profile edge logs -f slab edge          # wait until both say "listening"
+# in a second terminal (use a new month for every run):
+docker compose --profile edge run --rm replayer samples/h01_30days.csv --days 10 --shift-to 2026-08-01
+```
 
-4. Check they are running:
-   - Grafana: http://localhost:3000 (user `admin`, password `slabsense-dev`)
-   - InfluxDB: http://localhost:8086 (user `admin`, password `slabsense-dev-password`)
-   - MQTT broker: `localhost:1883`
-5. Stop them with `docker compose down`.
+- Web dashboard: http://localhost:3001
+- Grafana: http://localhost:3000 (user `admin`, password `GRAFANA_PASSWORD` in `.env`), household dashboard, house `h01`, time range = the replayed month
+- Stop with `docker compose --profile frontend --profile edge down` (never add `-v`, it deletes stored data)
 
-These passwords are for local development only. Member 4 replaces them with a `.env` file and TLS.
+Details and other modes (cloud-only, multi-house): [deploy/README.md](deploy/README.md).
 
-## Get the data and the model
+## Repository layout
 
-- The real model is `models/cnn.pt`. Use it through `nilm/stream.py` (see `nilm/README.md`). It needs `torch`.
-- `samples/h01_30days.csv` and `samples/h01_30days_estimated.csv` are small real samples, already in the repo.
-- All 101 cleaned houses are in the Drive folder `slabsense-outputs/processed`. Download them into `data/processed/` (git ignores that folder). See `data/README.md`.
+| Folder | Contents |
+| --- | --- |
+| `data/` | Dataset preprocessing, appliance map, train/validation/test split by house |
+| `nilm/`, `models/` | CNN model, baselines, metrics, training and evaluation scripts, trained `cnn.pt` |
+| `samples/` | 30-day real sample house with model estimates |
+| `replayer/`, `edge/` | Simulated meter, edge service, virtual smart plug, edge-vs-cloud measurement |
+| `slab/` | Tariff rules, projection and warning engine, backtest |
+| `deploy/`, `dashboards/`, `frontend/` | Secure broker, cloud writer, Grafana dashboards, web frontend |
+| `schemas/`, `docs/contracts.md` | Agreed MQTT topics and message formats |
+| `results/` | Every number used in the report |
+| `tests/` | Unit tests and the end-to-end fixture test |
 
-## Check that messages follow the contract
+## Tests
 
 ```
 pip install -r requirements.txt
 pytest
 ```
 
-## Rules of the repo
+## Team
 
-- Read `docs/contracts.md` first. Topic names and message fields are fixed. Do not change them on your own: ask in the group chat first. If all four agree, change `docs/contracts.md` and `schemas/` in the same pull request.
-- Work on your own branch (for example `member2/replayer`). Merge into `main` only when `pytest` passes.
-- Commit your own work under your own name from Day 1.
-- Do not commit raw datasets (they are large). Describe how to download them in `data/README.md`.
+| Member | Part |
+| --- | --- |
+| Member 1 | Data, NILM model, accuracy results |
+| Member 2 | Replayer, edge service, smart plug, edge-vs-cloud tests |
+| Member 3 | Slab engine, tariff, forecasting, backtest |
+| Member 4 | Secure deployment, database, dashboards, frontend, tests |
 
-## Secure Member 4 deployment
-
-The broker requires TLS on port 8883. Follow [deploy/README.md](deploy/README.md) for first-run setup and the real-data demonstration using the CNN, slab engine, and Grafana web dashboard. Earlier plaintext broker commands require the documented TLS credentials.
+Raw datasets are not in git; the 101 processed houses are in the shared Drive folder `slabsense-outputs/processed` (see `data/README.md`).
